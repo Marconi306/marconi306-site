@@ -174,6 +174,9 @@ function openBookingConfirmation(b){
   const popup=window.open('','_blank');
   if(!popup){alert('Il browser ha bloccato la finestra della conferma. Consenti i popup per marconi306.it e riprova.');return;}
   const guest=escapeHtml(guestName(b)), reference=escapeHtml(code(b));
+  const fileGuest=guestName(b).trim().replace(/\s+/g,'_').replace(/[^A-Za-zÀ-ÿ0-9_-]/g,'');
+  const [fileYear,fileMonth,fileDay]=String(b.start_date||'').split('-');
+  const pdfFileName=`Conferma_prenotazione_Marconi306_${fileGuest}_${fileDay}-${fileMonth}-${fileYear}`;
   const checkin=escapeHtml(confirmationDate(b.start_date)), checkout=escapeHtml(confirmationDate(b.end_date));
   const stayCents=Number(b.amount_cents||0);
   let taxNights=0;
@@ -189,7 +192,7 @@ function openBookingConfirmation(b){
   const paymentText=paid?'Pagamento ricevuto':cash?`Contanti in struttura di ${euro(stayCents)}`:`Bonifico bancario anticipato di ${euro(stayCents)}`;
   const bankRows=!paid&&!cash?'<div class="row"><b>IBAN</b><span>IT32O0306234210000002791397</span></div><div class="row"><b>Intestatario</b><span>Simone Piga</span></div><div class="row"><b>Causale</b><span>Pernottamento n. '+b.nights+' '+(b.nights===1?'notte':'notti')+' presso Marconi306</span></div>':'';
   const extraNotes=b.notes?'<h2>NOTE DELLA PRENOTAZIONE</h2><p class="booking-note">'+escapeHtml(b.notes)+'</p>':'';
-  popup.document.write(`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Conferma prenotazione - ${guest}</title><style>
+  popup.document.write(`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${pdfFileName}</title><style>
     @page{size:A4;margin:0}
     *{box-sizing:border-box}
     body{margin:0;background:#eeece6;color:#183f35;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.45}
