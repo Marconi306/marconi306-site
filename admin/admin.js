@@ -59,6 +59,7 @@ async function loadBookings() {
 function renderDashboard(serverStats) {
   const today=isoToday();
   const confirmed=state.bookings.filter(b=>b.status==='CONFIRMED');
+  const paidConfirmed=confirmed.filter(b=>b.payment_status==='PAID');
   const holds=state.bookings.filter(b=>b.status==='HOLD').length;
   const cancelled=state.bookings.filter(b=>b.status==='CANCELLED').length;
   const checkins=confirmed.filter(b=>b.start_date===today);
@@ -81,7 +82,7 @@ function renderDashboard(serverStats) {
   const monthStart=`${year}-${String(month+1).padStart(2,'0')}-01`;
   const nextMonth=new Date(year,month+1,1); const nextMonthIso=`${nextMonth.getFullYear()}-${String(nextMonth.getMonth()+1).padStart(2,'0')}-01`;
   const daysInMonth=new Date(year,month+1,0).getDate();
-  const monthBookings=confirmed.filter(b=>b.start_date>=monthStart && b.start_date<nextMonthIso);
+  const monthBookings=paidConfirmed.filter(b=>b.start_date>=monthStart && b.start_date<nextMonthIso);
   const monthRevenue=monthBookings.reduce((sum,b)=>sum+Number(b.amount_cents||0),0);
   const occupiedDates=new Set();
   for(const b of confirmed){
@@ -96,8 +97,8 @@ function renderDashboard(serverStats) {
   $('#stat-occupancy').textContent=`${occupancy}%`;
   $('#stat-occupied-nights').textContent=plural(occupiedDates.size,'notte occupata','notti occupate');
   $('#stat-upcoming').textContent=upcoming.length;
-  $('#stat-revenue').textContent=euro(serverStats.revenue_cents || confirmed.reduce((s,b)=>s+Number(b.amount_cents||0),0));
-  $('#stat-total-confirmed').textContent=plural(confirmed.length,'prenotazione confermata','prenotazioni confermate');
+  $('#stat-revenue').textContent=euro(paidConfirmed.reduce((s,b)=>s+Number(b.amount_cents||0),0));
+  $('#stat-total-confirmed').textContent=plural(paidConfirmed.length,'prenotazione pagata','prenotazioni pagate');
   $('#stat-hold-cancelled').textContent=`${holds} in attesa · ${cancelled} annullate`;
 }
 
