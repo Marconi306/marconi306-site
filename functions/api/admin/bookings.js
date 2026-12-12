@@ -8,6 +8,7 @@ async function ensureColumns(db){
   const ops=[];
   if(!cols.has('source')) ops.push(db.prepare("ALTER TABLE bookings ADD COLUMN source TEXT NOT NULL DEFAULT 'ONLINE'"));
   if(!cols.has('payment_status')) ops.push(db.prepare("ALTER TABLE bookings ADD COLUMN payment_status TEXT NOT NULL DEFAULT 'PAID'"));
+  if(!cols.has('terms_version')) ops.push(db.prepare("ALTER TABLE bookings ADD COLUMN terms_version TEXT NOT NULL DEFAULT 'M306-2026-07-27-v1.1'"));
   if(ops.length) await db.batch(ops);
 }
 function manualData(data){
