@@ -12,7 +12,7 @@ function parseDate(iso) { return iso ? new Date(`${iso}T12:00:00`) : null; }
 function isoToday() { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`; }
 function date(iso) { return iso ? new Intl.DateTimeFormat('it-IT', { day:'2-digit', month:'short', year:'numeric' }).format(parseDate(iso)) : '—'; }
 function dateTime(value) { return value ? new Intl.DateTimeFormat('it-IT', { dateStyle:'medium', timeStyle:'short' }).format(new Date(value.replace(' ', 'T') + 'Z')) : '—'; }
-function code(booking) { return booking.id.split('-').slice(0, 2).join('-').toUpperCase(); }
+function code(booking) { const parts=booking.id.split('-'); return booking.id.startsWith('M306-MAN-') ? `M306-MAN-${String(parts[2]||'').slice(0,6)}`.toUpperCase() : parts.slice(0,2).join('-').toUpperCase(); }
 function escapeHtml(value='') { return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;'); }
 function statusLabel(status) { return ({CONFIRMED:'Confermata',HOLD:'In attesa',CANCELLED:'Annullata'})[status] || status; }
 function sourceLabel(source){return ({ONLINE:'Online',DIRECT:'Diretta',BOOKING:'Booking',AIRBNB:'Airbnb',OTHER:'Altro',BLOCK:'Blocco'})[source]||source||'Online';}
@@ -159,13 +159,26 @@ function openDetails(id){
   </div>${b.notes?`<h3>Note</h3><div class="notes">${escapeHtml(b.notes)}</div>`:''}`;
   const actions=$('#dialog-actions'); actions.innerHTML='';
   if(cleanPhone) actions.append(makeLink('Scrivi su WhatsApp',`https://wa.me/${cleanPhone.replace('+','')}?text=${encodeURIComponent(`Ciao ${b.first_name}, ti contatto in merito alla prenotazione ${code(b)} presso Marconi306.`)}`,'whatsapp'));
-  if(b.status==='CONFIRMED' && b.email && b.source==='ONLINE') actions.append(makeButton('Reinvia email','secondary',()=>resendEmails(b.id)));
+  if(b.status==='CONFIRMED') actions.append(makeButton('Conferma PDF','secondary',()=>openBookingConfirmation(b)));\n  if(b.status==='CONFIRMED' && b.email && b.source==='ONLINE') actions.append(makeButton('Reinvia email','secondary',()=>resendEmails(b.id)));
   if(b.status==='CONFIRMED' && String(b.id).startsWith('M306-MAN')) actions.append(makeButton('Modifica','secondary',()=>openManualDialog(b)));
   if(b.status!=='CANCELLED') actions.append(makeButton('Annulla e libera date','danger',()=>cancelBooking(b)));
   dialog.showModal();
 }
 function makeButton(text,className,handler){const button=document.createElement('button');button.textContent=text;button.className=className;button.addEventListener('click',handler);return button;}
 function makeLink(text,href,className){const link=document.createElement('a');link.textContent=text;link.href=href;link.target='_blank';link.rel='noopener';link.className=className;return link;}
+function confirmationDate(iso){return iso?new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(parseDate(iso)):'—';}
+function openBookingConfirmation(b){
+  const popup=window.open('','_blank');
+  if(!popup){alert('Il browser ha bloccato la finestra della conferma. Consenti i popup per marconi306.it e riprova.');return;}
+  const guest=escapeHtml(guestName(b)), reference=escapeHtml(code(b));
+  const checkin=escapeHtml(confirmationDate(b.start_date)), checkout=escapeHtml(confirmationDate(b.end_date));
+  const payment=escapeHtml(paymentLabel(b.payment_status)), notes=b.notes?escapeHtml(b.notes):'';
+  popup.document.write(`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Conferma prenotazione - ${guest}</title><style>
+    @page{size:A4;margin:18mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#24352f;margin:0;font-size:15px;line-height:1.45}header{text-align:center;margin-bottom:28px}.brand{font:700 32px Georgia,serif;color:#0f4b3a;letter-spacing:1px}.tagline{color:#6b7973;font-size:13px;margin-top:3px}h1{text-align:center;color:#0f4b3a;font:700 25px Georgia,serif;margin:20px 0 8px}.intro{text-align:center;margin-bottom:28px}.grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #d9d5ca}.field{background:#f5f2ea;padding:17px;border-right:1px solid #d9d5ca;border-bottom:1px solid #d9d5ca;min-height:84px}.field:nth-child(even){border-right:0}.label{font-size:11px;color:#6b7973;text-transform:uppercase;letter-spacing:.7px}.value{font-weight:700;color:#0f4b3a;font-size:17px;margin-top:8px}.notice{display:grid;grid-template-columns:145px 1fr;background:#dce9df;border:1px solid #b7cfbe;padding:17px;margin-top:28px}.notice strong{color:#0f4b3a}.notes{margin-top:22px;padding:15px 17px;border-left:4px solid #0f4b3a;background:#f7f7f4}footer{margin-top:38px}.small{text-align:center;color:#6b7973;font-size:11px;margin-top:45px}.actions{position:fixed;right:18px;top:18px}@media print{.actions{display:none}}
+  </style></head><body><button class="actions" onclick="window.print()">Stampa / Salva PDF</button><header><div class="brand">MARCONI306</div><div class="tagline">Camera privata con bagno e ingresso indipendente - Quartu Sant'Elena</div></header><h1>CONFERMA DI PRENOTAZIONE</h1><p class="intro">La prenotazione riportata di seguito è stata registrata e confermata presso Marconi306.</p><section class="grid"><div class="field"><div class="label">Ospite</div><div class="value">${guest}</div></div><div class="field"><div class="label">Codice prenotazione</div><div class="value">${reference}</div></div><div class="field"><div class="label">Check-in</div><div class="value">${checkin}<br>dalle 15:00</div></div><div class="field"><div class="label">Check-out</div><div class="value">${checkout}<br>entro le 11:00</div></div><div class="field"><div class="label">Durata</div><div class="value">${escapeHtml(plural(b.nights,'notte','notti'))}</div></div><div class="field"><div class="label">Ospiti</div><div class="value">${escapeHtml(plural(b.guests,'persona','persone'))}</div></div><div class="field"><div class="label">Importo totale</div><div class="value">${escapeHtml(euro(b.amount_cents))}</div></div><div class="field"><div class="label">Stato pagamento</div><div class="value">${payment}</div></div></section><section class="notice"><strong>INFORMAZIONI UTILI</strong><span>La camera è riservata esclusivamente agli ospiti indicati nella prenotazione. Non è consentito organizzare feste né invitare persone esterne.</span></section>${notes?`<section class="notes"><strong>Note</strong><br>${notes}</section>`:''}<footer><strong style="color:#0f4b3a">Marconi306</strong><br>Via Guglielmo Marconi 306-308 - 09045 Quartu Sant'Elena (CA)<br>marconi306.it - viamarconi306@gmail.com<div class="small">Documento di conferma della prenotazione - non costituisce ricevuta fiscale.<br>Locazione turistica privata - CIN IT092051C2000U3955</div></footer></body></html>`);
+  popup.document.close();
+  popup.focus();
+}
 const cancellationPreviews={
   overlap:'A causa della contemporanea conferma di un’altra prenotazione per le stesse date, la prenotazione dell’ospite è risultata successiva. Verranno comunicate le scuse e il rimborso integrale da effettuare separatamente.',
   guest_request:'L’email confermerà che la prenotazione è stata annullata su richiesta dell’ospite e che l’eventuale rimborso sarà calcolato secondo le condizioni accettate.',
