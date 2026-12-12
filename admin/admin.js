@@ -158,6 +158,7 @@ function openDetails(id){
     ${detail('Ordine PayPal',b.paypal_order_id)}${detail('Capture PayPal',b.paypal_capture_id)}
   </div>${b.notes?`<h3>Note</h3><div class="notes">${escapeHtml(b.notes)}</div>`:''}`;
   const actions=$('#dialog-actions'); actions.innerHTML='';
+  actions.append(makeButton('Chiudi','secondary',()=>dialog.close()));
   if(cleanPhone) actions.append(makeLink('Scrivi su WhatsApp',`https://wa.me/${cleanPhone.replace('+','')}?text=${encodeURIComponent(`Ciao ${b.first_name}, ti contatto in merito alla prenotazione ${code(b)} presso Marconi306.`)}`,'whatsapp'));
   if(b.status==='CONFIRMED') actions.append(makeButton('Scarica PDF','secondary',()=>openBookingConfirmation(b)));
   if(b.status==='CONFIRMED' && b.email && b.source==='ONLINE') actions.append(makeButton('Reinvia email','secondary',()=>resendEmails(b.id)));
