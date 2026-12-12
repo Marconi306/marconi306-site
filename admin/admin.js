@@ -233,7 +233,16 @@ $('#manual-source').addEventListener('change',()=>{if($('#manual-source').value=
 $('#manual-form').addEventListener('submit',async event=>{
   event.preventDefault(); const button=event.submitter;button.disabled=true;
   const id=$('#manual-id').value; const payload={id,firstName:$('#manual-first-name').value,lastName:$('#manual-last-name').value,startDate:$('#manual-start').value,endDate:$('#manual-end').value,guests:Number($('#manual-guests').value),amount:Number($('#manual-amount').value),source:$('#manual-source').value,paymentStatus:$('#manual-payment').value,email:$('#manual-email').value,phone:$('#manual-phone').value,notes:$('#manual-notes').value};
-  try{const result=await api('/api/admin/bookings',{method:id?'PATCH':'POST',body:JSON.stringify(payload)});manualDialog.close();notify(result.message);await loadBookings();await loadPricing();}
+  try{
+    const result=await api('/api/admin/bookings',{method:id?'PATCH':'POST',body:JSON.stringify(payload)});
+    await loadBookings();
+    if(!id && (!result.id || !state.bookings.some(booking=>booking.id===result.id))){
+      throw new Error('La prenotazione non compare nel gestionale dopo il salvataggio. Le date non devono essere considerate prenotate: aggiorna la pagina e riprova.');
+    }
+    manualDialog.close();
+    notify(result.message);
+    await loadPricing();
+  }
   catch(err){alert(err.message);}finally{button.disabled=false;}
 });
 
