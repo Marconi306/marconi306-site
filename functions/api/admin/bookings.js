@@ -39,7 +39,10 @@ export async function onRequestGet({ request, env }) {
   const statement=env.DB.prepare(`SELECT id,paypal_order_id,paypal_capture_id,status,start_date,end_date,nights,guests,amount_cents,currency,first_name,last_name,email,phone,notes,hold_expires_at,created_at,confirmed_at,terms_version,source,payment_status FROM bookings ${where} ORDER BY start_date DESC,created_at DESC LIMIT 500`);
   const result=bindings.length?await statement.bind(...bindings).all():await statement.all();
   const stats=await env.DB.prepare(`SELECT SUM(CASE WHEN status='CONFIRMED' THEN 1 ELSE 0 END) confirmed,SUM(CASE WHEN status='HOLD' THEN 1 ELSE 0 END) holds,SUM(CASE WHEN status='CANCELLED' THEN 1 ELSE 0 END) cancelled,COALESCE(SUM(CASE WHEN status='CONFIRMED' THEN amount_cents ELSE 0 END),0) revenue_cents FROM bookings`).first();
-  return Response.json({bookings:result.results||[],stats});
+  return Response.json(
+    {bookings:result.results||[],stats},
+    {headers:{'Cache-Control':'no-store, no-cache, must-revalidate'}}
+  );
 }
 
 export async function onRequestPost({request,env}){
@@ -48,7 +51,20 @@ export async function onRequestPost({request,env}){
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO bookings (id,status,start_date,end_date,nights,guests,amount_cents,currency,first_name,last_name,email,phone,notes,hold_expires_at,confirmed_at,source,payment_status) VALUES (?1,'CONFIRMED',?2,?3,?4,?5,?6,'EUR',?7,?8,?9,?10,?11,NULL,?12,?13,?14)`).bind(id,d.start,d.end,d.nights,d.guests,d.amountCents,d.firstName,d.lastName,d.email,d.phone,d.notes,now,d.source,d.paymentStatus),
       ...nights.map(day=>env.DB.prepare('INSERT INTO booking_nights (stay_date,booking_id) VALUES (?1,?2)').bind(day,id))
-    ]); return Response.json({ok:true,id,message:'Prenotazione manuale creata e date bloccate.'});
+    ]);
+    const saved=await env.DB.prepare(`SELECT id,paypal_order_id,paypal_capture_id,status,start_date,end_date,nights,guests,amount_cents,currency,first_name,last_name,email,phone,notes,hold_expires_at,created_at,confirmed_at,terms_version,source,payment_status FROM bookings WHERE id=?1`).bind(id).first();
+    const savedNights=await env.DB.prepare('SELECT COUNT(*) AS count FROM booking_nights WHERE booking_id=?1').bind(id).first();
+    if(!saved || Number(savedNights?.count)!==nights.length){
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM booking_nights WHERE booking_id=?1').bind(id),
+        env.DB.prepare('DELETE FROM bookings WHERE id=?1').bind(id)
+      ]);
+      throw new Error('La prenotazione non è stata salvata completamente. Nessuna data è stata bloccata: riprova.');
+    }
+    return Response.json(
+      {ok:true,id,booking:saved,message:'Prenotazione creata, verificata e date bloccate.'},
+      {headers:{'Cache-Control':'no-store'}}
+    );
   }catch(error){console.error(error);return Response.json({error:error.message||'Creazione non riuscita.'},{status:400});}
 }
 
