@@ -30,6 +30,7 @@ async function verifyAvailability(env,d,excludeId=''){
 }
 
 export async function onRequestGet({ request, env }) {
+  try {
   if (!await auth(request,env)) return unauthorized();
   if (!env.DB) return Response.json({ error: 'Database non configurato.' }, { status: 503 });
   await ensureColumns(env.DB); await cleanExpiredHolds(env.DB);
@@ -44,6 +45,13 @@ export async function onRequestGet({ request, env }) {
     {bookings:result.results||[],stats},
     {headers:{'Cache-Control':'no-store, no-cache, must-revalidate'}}
   );
+  } catch (error) {
+    console.error('Admin bookings error', error);
+    return Response.json(
+      {error:`Caricamento prenotazioni non riuscito: ${error.message || 'errore sconosciuto'}`},
+      {status:500,headers:{'Cache-Control':'no-store'}}
+    );
+  }
 }
 
 export async function onRequestPost({request,env}){
