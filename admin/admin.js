@@ -17,6 +17,7 @@ function escapeHtml(value='') { return String(value).replaceAll('&','&amp;').rep
 function statusLabel(status) { return ({CONFIRMED:'Confermata',HOLD:'In attesa',CANCELLED:'Annullata'})[status] || status; }
 function sourceLabel(source){return ({ONLINE:'Online',DIRECT:'Diretta',BOOKING:'Booking',AIRBNB:'Airbnb',OTHER:'Altro',BLOCK:'Blocco'})[source]||source||'Online';}
 function paymentLabel(status){return status==='UNPAID'?'Da pagare':'Pagato';}
+function paymentMethodLabel(method){return ({BANK_TRANSFER:'Bonifico bancario',CASH:'Contanti',CARD:'Carta / PayPal',PLATFORM:'Tramite portale',OTHER:'Altro',UNSPECIFIED:'Da definire'})[method]||'Da definire';}
 function guestName(b) { return `${b.first_name || ''} ${b.last_name || ''}`.trim(); }
 function plural(value, singular, pluralWord) { return `${value} ${value === 1 ? singular : pluralWord}`; }
 function csvCell(value) { const text=String(value ?? ''); return `"${text.replaceAll('"','""')}"`; }
@@ -155,9 +156,10 @@ function openDetails(id){
     ${detail('Telefono',`<a href="tel:${escapeHtml(cleanPhone)}">${escapeHtml(b.phone)}</a>`,true)}
     ${detail('Notti / ospiti',`${b.nights} / ${b.guests}`)}${detail('Totale',euro(b.amount_cents))}
     ${detail('Creata',dateTime(b.created_at))}${detail('Confermata',dateTime(b.confirmed_at))}
-    ${detail('Origine',sourceLabel(b.source))}${detail('Pagamento',paymentLabel(b.payment_status))}
+    ${detail('Origine',sourceLabel(b.source))}${detail('Stato pagamento',paymentLabel(b.payment_status))}
+    ${detail('Modalità pagamento',paymentMethodLabel(b.payment_method))}${detail('Pagamento entro',b.payment_due_date?date(b.payment_due_date):'—')}
     ${detail('Ordine PayPal',b.paypal_order_id)}${detail('Capture PayPal',b.paypal_capture_id)}
-  </div>${b.notes?`<h3>Note</h3><div class="notes">${escapeHtml(b.notes)}</div>`:''}`;
+  </div>${b.receipt_name||b.receipt_address||b.receipt_tax_id?`<h3>Dati per ricevuta</h3><div class="notes"><strong>${escapeHtml(b.receipt_name||'')}</strong>${b.receipt_address?`<br>${escapeHtml(b.receipt_address)}`:''}${b.receipt_tax_id?`<br>C.F. / P. IVA: ${escapeHtml(b.receipt_tax_id)}`:''}</div>`:''}${b.notes?`<h3>Note</h3><div class="notes">${escapeHtml(b.notes)}</div>`:''}`;
   const actions=$('#dialog-actions'); actions.innerHTML='';
   actions.append(makeButton('Chiudi','secondary',()=>dialog.close()));
   if(cleanPhone) actions.append(makeLink('Scrivi su WhatsApp',`https://wa.me/${cleanPhone.replace('+','')}?text=${encodeURIComponent(`Ciao ${b.first_name}, ti contatto in merito alla prenotazione ${code(b)} presso Marconi306.`)}`,'whatsapp'));
@@ -188,9 +190,18 @@ function openBookingConfirmation(b){
   const taxDescription=taxCents?`€ 1,00 × ${b.guests} ${b.guests===1?'persona':'persone'} × ${taxNights} ${taxNights===1?'notte':'notti'}`:'Non dovuta nel periodo novembre-marzo';
   const taxPayment=taxCents?`${euro(taxCents)} da corrispondere separatamente in struttura`:'Non dovuta nel periodo novembre-marzo';
   const nightlyCents=b.nights?Math.round(stayCents/Number(b.nights)):stayCents;
-  const cash=/contant/i.test(String(b.notes||'')), paid=b.payment_status==='PAID';
-  const paymentText=paid?'Pagamento ricevuto':cash?`Contanti in struttura di ${euro(stayCents)}`:`Bonifico bancario anticipato di ${euro(stayCents)}`;
-  const bankRows=!paid&&!cash?'<div class="row"><b>IBAN</b><span>IT32O0306234210000002791397</span></div><div class="row"><b>Intestatario</b><span>Simone Piga</span></div><div class="row"><b>Causale</b><span>Pernottamento n. '+b.nights+' '+(b.nights===1?'notte':'notti')+' presso Marconi306</span></div>':'';
+  const paid=b.payment_status==='PAID';
+  const fallbackCash=/contant/i.test(String(b.notes||''));
+  const paymentMethod=b.payment_method&&b.payment_method!=='UNSPECIFIED'?b.payment_method:(fallbackCash?'CASH':'UNSPECIFIED');
+  const methodText=paymentMethodLabel(paymentMethod);
+  let paymentText=paid?`Pagamento ricevuto${paymentMethod!=='UNSPECIFIED'?` tramite ${methodText.toLowerCase()}`:''}`:`Pagamento da concordare di ${euro(stayCents)}`;
+  if(!paid&&paymentMethod==='BANK_TRANSFER')paymentText=`Bonifico bancario anticipato di ${euro(stayCents)}`;
+  if(!paid&&paymentMethod==='CASH')paymentText=`Contanti in struttura di ${euro(stayCents)}`;
+  if(!paid&&paymentMethod==='CARD')paymentText=`Pagamento con carta / PayPal di ${euro(stayCents)}`;
+  if(!paid&&paymentMethod==='PLATFORM')paymentText=`Pagamento tramite portale di ${euro(stayCents)}`;
+  const bankRows=!paid&&paymentMethod==='BANK_TRANSFER'?'<div class="row"><b>IBAN</b><span>IT32O0306234210000002791397</span></div><div class="row"><b>Intestatario</b><span>Simone Piga</span></div><div class="row"><b>Causale</b><span>Pernottamento n. '+b.nights+' '+(b.nights===1?'notte':'notti')+' presso Marconi306</span></div>':'';
+  const dueRow=b.payment_due_date?'<div class="row"><b>Pagamento entro</b><span>'+escapeHtml(confirmationDate(b.payment_due_date))+'</span></div>':'';
+  const receiptRows=(b.receipt_name||b.receipt_address||b.receipt_tax_id)?'<h2>DATI PER RICEVUTA</h2><section class="pay">'+(b.receipt_name?'<div class="row"><b>Intestatario</b><span>'+escapeHtml(b.receipt_name)+'</span></div>':'')+(b.receipt_address?'<div class="row"><b>Indirizzo</b><span>'+escapeHtml(b.receipt_address)+'</span></div>':'')+(b.receipt_tax_id?'<div class="row"><b>C.F. / P. IVA</b><span>'+escapeHtml(b.receipt_tax_id)+'</span></div>':'')+'</section>':'';
   const extraNotes=b.notes?'<h2>NOTE DELLA PRENOTAZIONE</h2><p class="booking-note">'+escapeHtml(b.notes)+'</p>':'';
   popup.document.write(`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${pdfFileName}</title><style>
     @page{size:A4;margin:0}
@@ -211,7 +222,7 @@ function openBookingConfirmation(b){
     .sub{font-size:11px;margin-top:3px;color:#69736e}.amount{font-weight:700;font-size:15px}.booking-note{margin:4px 10px 12px}.note{font-size:11px;color:#69736e;margin:4px 10px}.footer{border-top:1px solid #829a86;text-align:center;color:#777;font-size:10px;margin-top:20px;padding-top:8px}
     @media(max-width:850px){.sheet{width:calc(100% - 24px);min-height:auto;margin:16px auto;padding:24px 18px}.logo{width:130px;height:130px}.row{grid-template-columns:38% 62%}}
     @media print{body{background:#fff}.actions{display:none}.sheet{width:210mm;min-height:297mm;margin:0;padding:13mm 22mm;box-shadow:none;border-radius:0}}
-  </style></head><body><nav class="actions"><button class="close" onclick="window.close()">Chiudi</button><button class="download" onclick="window.print()">Scarica PDF</button></nav><main class="sheet"><header><img class="logo" src="/assets/logo/marconi306-logo.png"><div class="business">Locazione turistica privata non imprenditoriale</div><div class="meta">Via Guglielmo Marconi, 306 - 308 · 09045 Quartu Sant'Elena (CA)</div><div class="meta">Locatore: <b>Simone Piga</b> · C.F. <b>PGISMN86T22B354P</b> · marconi306.it</div></header><div class="rule"></div><h1>CONFERMA DI PRENOTAZIONE</h1><section class="info"><div class="row"><b>Ospite</b><span>${guest}</span></div><div class="row"><b>Numero ospiti</b><span>${b.guests} ${b.guests===1?'persona':'persone'}</span></div><div class="row"><b>Check-in</b><span>${checkin}</span></div><div class="row"><b>Check-out</b><span>${checkout}</span></div><div class="row"><b>Durata</b><span>${b.nights} ${b.nights===1?'notte':'notti'}</span></div><div class="row"><b>Tariffa</b><span>${euro(nightlyCents)} / notte</span></div></section><div class="charge highlight"><div>Corrispettivo soggiorno<div class="sub">${euro(nightlyCents)} × ${b.nights} ${b.nights===1?'notte':'notti'}</div></div><div class="amount">${euro(stayCents)}</div></div><div class="charge"><div>Tassa di soggiorno<div class="sub">${taxDescription}</div></div><div>${euro(taxCents)}</div></div><div class="charge total"><div>Totale complessivo</div><div class="amount">${euro(totalCents)}</div></div><h2>MODALITÀ DI PAGAMENTO</h2><section class="pay"><div class="row"><b>Pagamento</b><span>${paymentText}</span></div>${bankRows}<div class="row"><b>Tassa di soggiorno</b><span>${taxPayment}</span></div></section>${extraNotes}<h2>NOTE</h2><p class="note">La presente conferma attesta la prenotazione del soggiorno presso Marconi306 per il periodo e la tariffa sopra indicati. La camera è riservata esclusivamente agli ospiti indicati; non è consentito organizzare feste né invitare persone esterne.</p><div class="footer">Marconi306 · Via Guglielmo Marconi, 306 - 308 · 09045 Quartu Sant'Elena (CA) · marconi306.it</div></main></body></html>`);
+  </style></head><body><nav class="actions"><button class="close" onclick="window.close()">Chiudi</button><button class="download" onclick="window.print()">Scarica PDF</button></nav><main class="sheet"><header><img class="logo" src="/assets/logo/marconi306-logo.png"><div class="business">Locazione turistica privata non imprenditoriale</div><div class="meta">Via Guglielmo Marconi, 306 - 308 · 09045 Quartu Sant'Elena (CA)</div><div class="meta">Locatore: <b>Simone Piga</b> · C.F. <b>PGISMN86T22B354P</b> · marconi306.it</div></header><div class="rule"></div><h1>CONFERMA DI PRENOTAZIONE</h1><section class="info"><div class="row"><b>Ospite</b><span>${guest}</span></div><div class="row"><b>Numero ospiti</b><span>${b.guests} ${b.guests===1?'persona':'persone'}</span></div><div class="row"><b>Check-in</b><span>${checkin}</span></div><div class="row"><b>Check-out</b><span>${checkout}</span></div><div class="row"><b>Durata</b><span>${b.nights} ${b.nights===1?'notte':'notti'}</span></div><div class="row"><b>Tariffa</b><span>${euro(nightlyCents)} / notte</span></div></section><div class="charge highlight"><div>Corrispettivo soggiorno<div class="sub">${euro(nightlyCents)} × ${b.nights} ${b.nights===1?'notte':'notti'}</div></div><div class="amount">${euro(stayCents)}</div></div><div class="charge"><div>Tassa di soggiorno<div class="sub">${taxDescription}</div></div><div>${euro(taxCents)}</div></div><div class="charge total"><div>Totale complessivo</div><div class="amount">${euro(totalCents)}</div></div><h2>MODALITÀ DI PAGAMENTO</h2><section class="pay"><div class="row"><b>Pagamento</b><span>${paymentText}</span></div>${bankRows}${dueRow}<div class="row"><b>Tassa di soggiorno</b><span>${taxPayment}</span></div></section>${receiptRows}${extraNotes}<h2>NOTE</h2><p class="note">La presente conferma attesta la prenotazione del soggiorno presso Marconi306 per il periodo e la tariffa sopra indicati. La camera è riservata esclusivamente agli ospiti indicati; non è consentito organizzare feste né invitare persone esterne.</p><div class="footer">Marconi306 · Via Guglielmo Marconi, 306 - 308 · 09045 Quartu Sant'Elena (CA) · marconi306.it</div></main></body></html>`);
   popup.document.close();
   popup.focus();
 }
@@ -272,16 +283,16 @@ function openManualDialog(b=null){
   if(dialog.open)dialog.close();
   $('#manual-form').reset(); $('#manual-id').value=b?.id||''; $('#manual-title').textContent=b?'Modifica prenotazione':'Nuova prenotazione';
   $('#manual-guests').value=String(b?.guests||2); $('#manual-amount').value=b?(Number(b.amount_cents||0)/100).toFixed(2):'0';
-  $('#manual-source').value=b?.source||'DIRECT'; $('#manual-payment').value=b?.payment_status||'UNPAID';
+  $('#manual-source').value=b?.source||'DIRECT'; $('#manual-payment').value=b?.payment_status||'UNPAID'; $('#manual-payment-method').value=b?.payment_method||'UNSPECIFIED'; $('#manual-payment-due-date').value=b?.payment_due_date||'';
   $('#manual-first-name').value=b?.first_name||''; $('#manual-last-name').value=b?.last_name||''; $('#manual-start').value=b?.start_date||''; $('#manual-end').value=b?.end_date||'';
-  $('#manual-email').value=b?.email||''; $('#manual-phone').value=b?.phone||''; $('#manual-notes').value=b?.notes||''; manualDialog.showModal();
+  $('#manual-email').value=b?.email||''; $('#manual-phone').value=b?.phone||''; $('#manual-receipt-name').value=b?.receipt_name||''; $('#manual-receipt-address').value=b?.receipt_address||''; $('#manual-receipt-tax-id').value=b?.receipt_tax_id||''; $('#manual-notes').value=b?.notes||''; manualDialog.showModal();
 }
 $('#new-booking').addEventListener('click',()=>openManualDialog());
 $('#close-manual-dialog').addEventListener('click',()=>manualDialog.close()); $('#manual-back').addEventListener('click',()=>manualDialog.close());
 $('#manual-source').addEventListener('change',()=>{if($('#manual-source').value==='BLOCK'){if(!$('#manual-first-name').value)$('#manual-first-name').value='Blocco';if(!$('#manual-last-name').value)$('#manual-last-name').value='calendario';$('#manual-amount').value='0';}});
 $('#manual-form').addEventListener('submit',async event=>{
   event.preventDefault(); const button=event.submitter;button.disabled=true;
-  const id=$('#manual-id').value; const payload={id,firstName:$('#manual-first-name').value,lastName:$('#manual-last-name').value,startDate:$('#manual-start').value,endDate:$('#manual-end').value,guests:Number($('#manual-guests').value),amount:Number($('#manual-amount').value),source:$('#manual-source').value,paymentStatus:$('#manual-payment').value,email:$('#manual-email').value,phone:$('#manual-phone').value,notes:$('#manual-notes').value};
+  const id=$('#manual-id').value; const payload={id,firstName:$('#manual-first-name').value,lastName:$('#manual-last-name').value,startDate:$('#manual-start').value,endDate:$('#manual-end').value,guests:Number($('#manual-guests').value),amount:Number($('#manual-amount').value),source:$('#manual-source').value,paymentStatus:$('#manual-payment').value,paymentMethod:$('#manual-payment-method').value,paymentDueDate:$('#manual-payment-due-date').value,email:$('#manual-email').value,phone:$('#manual-phone').value,receiptName:$('#manual-receipt-name').value,receiptAddress:$('#manual-receipt-address').value,receiptTaxId:$('#manual-receipt-tax-id').value,notes:$('#manual-notes').value};
   try{
     const result=await api('/api/admin/bookings',{method:id?'PATCH':'POST',body:JSON.stringify(payload)});
     await loadBookings();
