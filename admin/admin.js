@@ -158,6 +158,7 @@ function openDetails(id){
     ${detail('Creata',dateTime(b.created_at))}${detail('Confermata',dateTime(b.confirmed_at))}
     ${detail('Origine',sourceLabel(b.source))}${detail('Stato pagamento',paymentLabel(b.payment_status))}
     ${detail('Modalità pagamento',paymentMethodLabel(b.payment_method))}${detail('Pagamento entro',b.payment_due_date?date(b.payment_due_date):'—')}
+    ${detail('Causale bonifico',b.payment_reference||'Automatica')}
     ${detail('Ordine PayPal',b.paypal_order_id)}${detail('Capture PayPal',b.paypal_capture_id)}
   </div>${b.receipt_name||b.receipt_address||b.receipt_tax_id?`<h3>Dati per ricevuta</h3><div class="notes"><strong>${escapeHtml(b.receipt_name||'')}</strong>${b.receipt_address?`<br>${escapeHtml(b.receipt_address)}`:''}${b.receipt_tax_id?`<br>C.F. / P. IVA: ${escapeHtml(b.receipt_tax_id)}`:''}</div>`:''}${b.notes?`<h3>Note</h3><div class="notes">${escapeHtml(b.notes)}</div>`:''}`;
   const actions=$('#dialog-actions'); actions.innerHTML='';
@@ -199,7 +200,8 @@ function openBookingConfirmation(b){
   if(!paid&&paymentMethod==='CASH')paymentText=`Contanti in struttura di ${euro(stayCents)}`;
   if(!paid&&paymentMethod==='CARD')paymentText=`Pagamento con carta / PayPal di ${euro(stayCents)}`;
   if(!paid&&paymentMethod==='PLATFORM')paymentText=`Pagamento tramite portale di ${euro(stayCents)}`;
-  const bankRows=!paid&&paymentMethod==='BANK_TRANSFER'?'<div class="row"><b>IBAN</b><span>IT32O0306234210000002791397</span></div><div class="row"><b>Intestatario</b><span>Simone Piga</span></div><div class="row"><b>Causale</b><span>Pernottamento n. '+b.nights+' '+(b.nights===1?'notte':'notti')+' presso Marconi306</span></div>':'';
+  const bankReference=escapeHtml(b.payment_reference||('Pernottamento n. '+b.nights+' '+(b.nights===1?'notte':'notti')+' presso Marconi306'));
+  const bankRows=!paid&&paymentMethod==='BANK_TRANSFER'?'<div class="row"><b>IBAN</b><span>IT32O0306234210000002791397</span></div><div class="row"><b>Intestatario</b><span>Simone Piga</span></div><div class="row"><b>Causale</b><span>'+bankReference+'</span></div>':'';
   const dueRow=b.payment_due_date?'<div class="row"><b>Pagamento entro</b><span>'+escapeHtml(confirmationDate(b.payment_due_date))+'</span></div>':'';
   const receiptRows=(b.receipt_name||b.receipt_address||b.receipt_tax_id)?'<h2>DATI PER RICEVUTA</h2><section class="pay">'+(b.receipt_name?'<div class="row"><b>Intestatario</b><span>'+escapeHtml(b.receipt_name)+'</span></div>':'')+(b.receipt_address?'<div class="row"><b>Indirizzo</b><span>'+escapeHtml(b.receipt_address)+'</span></div>':'')+(b.receipt_tax_id?'<div class="row"><b>C.F. / P. IVA</b><span>'+escapeHtml(b.receipt_tax_id)+'</span></div>':'')+'</section>':'';
   const extraNotes=b.notes?'<h2>NOTE DELLA PRENOTAZIONE</h2><p class="booking-note">'+escapeHtml(b.notes)+'</p>':'';
@@ -283,7 +285,7 @@ function openManualDialog(b=null){
   if(dialog.open)dialog.close();
   $('#manual-form').reset(); $('#manual-id').value=b?.id||''; $('#manual-title').textContent=b?'Modifica prenotazione':'Nuova prenotazione';
   $('#manual-guests').value=String(b?.guests||2); $('#manual-amount').value=b?(Number(b.amount_cents||0)/100).toFixed(2):'0';
-  $('#manual-source').value=b?.source||'DIRECT'; $('#manual-payment').value=b?.payment_status||'UNPAID'; $('#manual-payment-method').value=b?.payment_method||'UNSPECIFIED'; $('#manual-payment-due-date').value=b?.payment_due_date||'';
+  $('#manual-source').value=b?.source||'DIRECT'; $('#manual-payment').value=b?.payment_status||'UNPAID'; $('#manual-payment-method').value=b?.payment_method||'UNSPECIFIED'; $('#manual-payment-due-date').value=b?.payment_due_date||''; $('#manual-payment-reference').value=b?.payment_reference||'';
   $('#manual-first-name').value=b?.first_name||''; $('#manual-last-name').value=b?.last_name||''; $('#manual-start').value=b?.start_date||''; $('#manual-end').value=b?.end_date||'';
   $('#manual-email').value=b?.email||''; $('#manual-phone').value=b?.phone||''; $('#manual-receipt-name').value=b?.receipt_name||''; $('#manual-receipt-address').value=b?.receipt_address||''; $('#manual-receipt-tax-id').value=b?.receipt_tax_id||''; $('#manual-notes').value=b?.notes||''; manualDialog.showModal();
 }
@@ -292,7 +294,7 @@ $('#close-manual-dialog').addEventListener('click',()=>manualDialog.close()); $(
 $('#manual-source').addEventListener('change',()=>{if($('#manual-source').value==='BLOCK'){if(!$('#manual-first-name').value)$('#manual-first-name').value='Blocco';if(!$('#manual-last-name').value)$('#manual-last-name').value='calendario';$('#manual-amount').value='0';}});
 $('#manual-form').addEventListener('submit',async event=>{
   event.preventDefault(); const button=event.submitter;button.disabled=true;
-  const id=$('#manual-id').value; const payload={id,firstName:$('#manual-first-name').value,lastName:$('#manual-last-name').value,startDate:$('#manual-start').value,endDate:$('#manual-end').value,guests:Number($('#manual-guests').value),amount:Number($('#manual-amount').value),source:$('#manual-source').value,paymentStatus:$('#manual-payment').value,paymentMethod:$('#manual-payment-method').value,paymentDueDate:$('#manual-payment-due-date').value,email:$('#manual-email').value,phone:$('#manual-phone').value,receiptName:$('#manual-receipt-name').value,receiptAddress:$('#manual-receipt-address').value,receiptTaxId:$('#manual-receipt-tax-id').value,notes:$('#manual-notes').value};
+  const id=$('#manual-id').value; const payload={id,firstName:$('#manual-first-name').value,lastName:$('#manual-last-name').value,startDate:$('#manual-start').value,endDate:$('#manual-end').value,guests:Number($('#manual-guests').value),amount:Number($('#manual-amount').value),source:$('#manual-source').value,paymentStatus:$('#manual-payment').value,paymentMethod:$('#manual-payment-method').value,paymentDueDate:$('#manual-payment-due-date').value,paymentReference:$('#manual-payment-reference').value,email:$('#manual-email').value,phone:$('#manual-phone').value,receiptName:$('#manual-receipt-name').value,receiptAddress:$('#manual-receipt-address').value,receiptTaxId:$('#manual-receipt-tax-id').value,notes:$('#manual-notes').value};
   try{
     const result=await api('/api/admin/bookings',{method:id?'PATCH':'POST',body:JSON.stringify(payload)});
     await loadBookings();
