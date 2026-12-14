@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#173d33">
   <title>Dashboard prenotazioni | Marconi306</title>
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="/admin/admin.css?v=10.9">
+  <link rel="stylesheet" href="/admin/admin.css?v=11.1">
 </head>
 <body>
   <main class="shell">
@@ -135,9 +135,15 @@
         <label>Ospiti<select id="manual-guests"><option value="1">1 ospite</option><option value="2" selected>2 ospiti</option></select></label>
         <label>Importo totale (€)<input id="manual-amount" type="number" min="0" step="0.01" value="0" required></label>
         <label>Origine<select id="manual-source"><option value="DIRECT">Diretta</option><option value="BOOKING">Booking</option><option value="AIRBNB">Airbnb</option><option value="OTHER">Altro</option><option value="BLOCK">Blocco / uso personale</option></select></label>
-        <label>Pagamento<select id="manual-payment"><option value="UNPAID">Da pagare</option><option value="PAID">Pagato</option></select></label>
+        <label>Stato pagamento<select id="manual-payment"><option value="UNPAID">Da pagare</option><option value="PAID">Pagato</option></select></label>
+        <label>Modalità di pagamento<select id="manual-payment-method"><option value="UNSPECIFIED">Da definire</option><option value="BANK_TRANSFER">Bonifico bancario</option><option value="CASH">Contanti</option><option value="CARD">Carta / PayPal</option><option value="PLATFORM">Tramite portale</option><option value="OTHER">Altro</option></select></label>
+        <label>Pagamento entro il<input id="manual-payment-due-date" type="date"></label>
         <label>Email (facoltativa)<input id="manual-email" type="email" maxlength="160"></label>
         <label>Telefono (facoltativo)<input id="manual-phone" maxlength="40"></label>
+        <p class="manual-section-title">Dati per ricevuta <small>(facoltativi)</small></p>
+        <label class="manual-wide">Intestatario / Ragione sociale<input id="manual-receipt-name" maxlength="160"></label>
+        <label class="manual-wide">Indirizzo completo<input id="manual-receipt-address" maxlength="240" placeholder="Via, numero civico, CAP, Comune e provincia"></label>
+        <label class="manual-wide">Codice fiscale / Partita IVA<input id="manual-receipt-tax-id" maxlength="40"></label>
         <label class="manual-notes">Note<textarea id="manual-notes" rows="4" maxlength="1000"></textarea></label>
       </div>
       <p class="muted">Al salvataggio la prenotazione viene confermata e le date diventano immediatamente non disponibili sul sito.</p>
@@ -178,6 +184,6 @@
     </form>
   </dialog>
 
-  <script src="/admin/admin.js?v=11.0" defer></script>
+  <script src="/admin/admin.js?v=11.1" defer></script>
 </body>
 </html>
