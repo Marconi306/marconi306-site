@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#173d33">
   <title>Dashboard prenotazioni | Marconi306</title>
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="/admin/admin.css?v=11.1">
+  <link rel="stylesheet" href="/admin/admin.css?v=11.2">
 </head>
 <body>
   <main class="shell">
@@ -138,6 +138,7 @@
         <label>Stato pagamento<select id="manual-payment"><option value="UNPAID">Da pagare</option><option value="PAID">Pagato</option></select></label>
         <label>Modalità di pagamento<select id="manual-payment-method"><option value="UNSPECIFIED">Da definire</option><option value="BANK_TRANSFER">Bonifico bancario</option><option value="CASH">Contanti</option><option value="CARD">Carta / PayPal</option><option value="PLATFORM">Tramite portale</option><option value="OTHER">Altro</option></select></label>
         <label>Pagamento entro il<input id="manual-payment-due-date" type="date"></label>
+        <label class="manual-wide">Causale del bonifico<input id="manual-payment-reference" maxlength="200" placeholder="Generata automaticamente se lasciata vuota"></label>
         <label>Email (facoltativa)<input id="manual-email" type="email" maxlength="160"></label>
         <label>Telefono (facoltativo)<input id="manual-phone" maxlength="40"></label>
         <p class="manual-section-title">Dati per ricevuta <small>(facoltativi)</small></p>
@@ -184,6 +185,6 @@
     </form>
   </dialog>
 
-  <script src="/admin/admin.js?v=11.1" defer></script>
+  <script src="/admin/admin.js?v=11.2" defer></script>
 </body>
 </html>
