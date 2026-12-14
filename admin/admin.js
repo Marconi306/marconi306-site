@@ -173,6 +173,152 @@ function openDetails(id){
 function makeButton(text,className,handler){const button=document.createElement('button');button.textContent=text;button.className=className;button.addEventListener('click',handler);return button;}
 function makeLink(text,href,className){const link=document.createElement('a');link.textContent=text;link.href=href;link.target='_blank';link.rel='noopener';link.className=className;return link;}
 function confirmationDate(iso){return iso?new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}).format(parseDate(iso)):'—';}
+// Confirmation PDF: local A4 rendering; the preview uses the same JPEG as the PDF.
+function confirmationPdfBlob(jpeg,width,height){
+  const parts=[], offsets=[0]; let length=0;
+  const encoder=new TextEncoder();
+  const add=part=>{const bytes=typeof part==='string'?encoder.encode(part):part;parts.push(bytes);length+=bytes.length;};
+  const object=(n,body)=>{offsets[n]=length;add(n+' 0 obj\n'+body+'\nendobj\n');};
+  add('%PDF-1.4\n');
+  object(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  object(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  object(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  offsets[4]=length;
+  add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>\nstream\n');
+  add(jpeg);add('\nendstream\nendobj\n');
+  const stream='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+  object(5,'<< /Length '+encoder.encode(stream).length+' >>\nstream\n'+stream+'endstream');
+  const xref=length;
+  add('xref\n0 6\n0000000000 65535 f \n');
+  for(let n=1;n<=5;n++)add(String(offsets[n]).padStart(10,'0')+' 00000 n \n');
+  add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function renderConfirmationPage(popup,sheet){
+  const doc=popup.document;
+  if(doc.fonts)await doc.fonts.ready;
+  await Promise.all(Array.from(sheet.querySelectorAll('img')).map(async img=>{
+    if(img.decode)await img.decode();
+    else if(!img.complete)await new Promise((resolve,reject)=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',reject,{once:true});});
+    if(!img.naturalWidth)throw new Error('Logo non disponibile.');
+  }));
+  const origin=sheet.getBoundingClientRect();
+  const pageWidth=210*96/25.4,pageHeight=297*96/25.4;
+  const canvas=doc.createElement('canvas');
+  canvas.width=Math.round(pageWidth*3);canvas.height=Math.round(pageHeight*3);
+  const ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx)throw new Error('Esportazione grafica non disponibile.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.scale(canvas.width/pageWidth,canvas.height/pageHeight);
+  const fit=Math.min(1,pageWidth/origin.width,pageHeight/Math.max(origin.height,sheet.scrollHeight));
+  ctx.translate((pageWidth-origin.width*fit)/2,0);ctx.scale(fit,fit);
+  const local=r=>({x:r.left-origin.left,y:r.top-origin.top,w:r.width,h:r.height});
+  const style=el=>popup.getComputedStyle(el);
+  const shape=(r,radius)=>{
+    ctx.beginPath();
+    if(radius>0&&typeof ctx.roundRect==='function')ctx.roundRect(r.x,r.y,r.w,r.h,Math.min(radius,r.w/2,r.h/2));
+    else ctx.rect(r.x,r.y,r.w,r.h);
+  };
+  const visibleColor=c=>c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)';
+  function drawText(node){
+    const value=node.nodeValue||'';
+    if(!value.trim())return;
+    const css=style(node.parentElement), range=doc.createRange();
+    ctx.save();ctx.font=css.fontStyle+' '+css.fontWeight+' '+css.fontSize+' '+css.fontFamily;
+    ctx.fillStyle=css.color;ctx.textBaseline='alphabetic';ctx.textAlign='left';
+    const spacing=parseFloat(css.letterSpacing)||0;
+    if('letterSpacing' in ctx)ctx.letterSpacing=spacing+'px';
+    const metrics=ctx.measureText('Mg');
+    const ascent=metrics.fontBoundingBoxAscent||parseFloat(css.fontSize)*.8;
+    const descent=metrics.fontBoundingBoxDescent||parseFloat(css.fontSize)*.2;
+    let first=-1,last=-1,lineY=0;
+    function flush(){
+      if(first<0)return;
+      range.setStart(node,first);range.setEnd(node,last);
+      const r=local(range.getBoundingClientRect());
+      const text=value.slice(first,last).replace(/[\r\n\t]/g,' ');
+      const baseline=r.y+(r.h-ascent-descent)/2+ascent;
+      if(spacing&&!("letterSpacing" in ctx)){
+        let x=r.x;for(const letter of text){ctx.fillText(letter,x,baseline);x+=ctx.measureText(letter).width+spacing;}
+      }else ctx.fillText(text,r.x,baseline);
+      first=-1;last=-1;
+    }
+    for(let i=0;i<value.length;){
+      const size=value.codePointAt(i)>65535?2:1;
+      range.setStart(node,i);range.setEnd(node,i+size);
+      const r=range.getBoundingClientRect();
+      if(r.width>0&&r.height>0){
+        if(first>=0&&Math.abs(r.top-lineY)>.5)flush();
+        if(first<0){first=i;lineY=r.top;}
+        last=i+size;
+      }
+      i+=size;
+    }
+    flush();ctx.restore();
+  }
+  function drawElement(el){
+    const css=style(el);
+    if(css.display==='none'||css.visibility==='hidden')return;
+    const r=local(el.getBoundingClientRect());
+    if(!r.w||!r.h)return;
+    const radius=parseFloat(css.borderTopLeftRadius)||0;
+    ctx.save();
+    if(visibleColor(css.backgroundColor)){shape(r,radius);ctx.fillStyle=css.backgroundColor;ctx.fill();}
+    if(css.overflowX==='hidden'||css.overflowY==='hidden'){shape(r,radius);ctx.clip();}
+    if(el.tagName==='IMG'){
+      const k=Math.min(r.w/el.naturalWidth,r.h/el.naturalHeight);
+      const w=el.naturalWidth*k,h=el.naturalHeight*k;
+      ctx.drawImage(el,r.x+(r.w-w)/2,r.y+(r.h-h)/2,w,h);
+    }else{
+      for(const node of el.childNodes){
+        if(node.nodeType===3)drawText(node);
+        else if(node.nodeType===1)drawElement(node);
+      }
+    }
+    const sides=['Top','Right','Bottom','Left'];
+    const widths=sides.map(side=>parseFloat(css['border'+side+'Width'])||0);
+    if(radius&&widths[0]>0&&widths.every(w=>w===widths[0])){
+      const w=widths[0];shape({x:r.x+w/2,y:r.y+w/2,w:r.w-w,h:r.h-w},Math.max(0,radius-w/2));
+      ctx.strokeStyle=css.borderTopColor;ctx.lineWidth=w;ctx.stroke();
+    }else{
+      const edges=[[r.x,r.y,r.w,widths[0]],[r.x+r.w-widths[1],r.y,widths[1],r.h],[r.x,r.y+r.h-widths[2],r.w,widths[2]],[r.x,r.y,widths[3],r.h]];
+      sides.forEach((side,i)=>{if(widths[i]){ctx.fillStyle=css['border'+side+'Color'];ctx.fillRect(...edges[i]);}});
+    }
+    ctx.restore();
+  }
+  drawElement(sheet);
+  const jpeg=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Impossibile creare il documento.')),'image/jpeg',.98));
+  const pdf=confirmationPdfBlob(new Uint8Array(await jpeg.arrayBuffer()),canvas.width,canvas.height);
+  return {jpeg,pdf};
+}
+function prepareConfirmationDownload(popup,pdfFileName){
+  const doc=popup.document, sheet=doc.querySelector('.sheet'),button=doc.querySelector('.download'),status=doc.querySelector('.export-status');
+  let file=null,preparing=false;
+  async function prepare(){
+    if(preparing||file)return;
+    preparing=true;button.disabled=true;button.textContent='Preparazione PDF…';status.textContent='';
+    try{
+      const result=await renderConfirmationPage(popup,sheet);
+      if(popup.closed)return;
+      const preview=doc.createElement('img');preview.className='pdf-preview';preview.alt='Anteprima della conferma di prenotazione in formato A4';
+      preview.src=popup.URL.createObjectURL(result.jpeg);
+      sheet.after(preview);
+      try{await preview.decode();}catch(err){preview.remove();popup.URL.revokeObjectURL(preview.src);throw err;}
+      sheet.hidden=true;file=result.pdf;button.textContent='Scarica PDF';
+      status.textContent='PDF A4 pronto';
+    }catch(err){
+      if(!popup.closed){status.textContent='Impossibile preparare il PDF. Riprova.';button.textContent='Riprova';}
+    }finally{preparing=false;if(!popup.closed)button.disabled=false;}
+  }
+  button.addEventListener('click',()=>{
+    if(!file){prepare();return;}
+    const url=popup.URL.createObjectURL(file),a=doc.createElement('a');
+    a.href=url;a.download=pdfFileName+'.pdf';doc.body.append(a);a.click();a.remove();
+    popup.setTimeout(()=>popup.URL.revokeObjectURL(url),60000);
+  });
+  prepare();
+}
+
 function openBookingConfirmation(b){
   const popup=window.open('','_blank');
   if(!popup){alert('Il browser ha bloccato la finestra della conferma. Consenti i popup per marconi306.it e riprova.');return;}
@@ -204,8 +350,12 @@ function openBookingConfirmation(b){
   const bankRows=!paid&&paymentMethod==='BANK_TRANSFER'?'<div class="row"><b>IBAN</b><span>IT32O0306234210000002791397</span></div><div class="row"><b>Intestatario</b><span>Simone Piga</span></div><div class="row"><b>Causale</b><span>'+bankReference+'</span></div>':'';
   const dueRow=b.payment_due_date?'<div class="row"><b>Pagamento entro</b><span>'+escapeHtml(confirmationDate(b.payment_due_date))+'</span></div>':'';
   const receiptRows=(b.receipt_name||b.receipt_address||b.receipt_tax_id)?'<h2>DATI PER RICEVUTA</h2><section class="pay">'+(b.receipt_name?'<div class="row"><b>Intestatario</b><span>'+escapeHtml(b.receipt_name)+'</span></div>':'')+(b.receipt_address?'<div class="row"><b>Indirizzo</b><span>'+escapeHtml(b.receipt_address)+'</span></div>':'')+(b.receipt_tax_id?'<div class="row"><b>C.F. / P. IVA</b><span>'+escapeHtml(b.receipt_tax_id)+'</span></div>':'')+'</section>':'';
-  const extraNotes=b.notes?'<h2>NOTE DELLA PRENOTAZIONE</h2><p class="booking-note">'+escapeHtml(b.notes)+'</p>':'';
-  popup.document.write(`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${pdfFileName}</title><style>
+  // Keep meaningful custom notes, but never repeat the standard booking disclaimer.
+  const customNotes=String(b.notes||'')
+    .replace(/La presente conferma attesta la prenotazione del soggiorno presso Marconi306 per il periodo e la tariffa sopra indicati\.?/gi,'')
+    .replace(/La camera è riservata esclusivamente agli ospiti indicati; non è consentito organizzare feste né invitare persone esterne\.?/gi,'').trim();
+  const extraNotes=customNotes?'<h2>NOTE DELLA PRENOTAZIONE</h2><p class="booking-note">'+escapeHtml(customNotes)+'</p>':'';
+  popup.document.write(`<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${pdfFileName}</title><style>
     @page{size:A4;margin:0}
     *{box-sizing:border-box}
     body{margin:0;background:#eeece6;color:#183f35;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.45}
@@ -222,11 +372,12 @@ function openBookingConfirmation(b){
     .row b{height:100%;display:flex;align-items:center;background:#f4f1eb;padding:5px 8px;color:#164c3d}.row span{padding:5px 8px}
     .charge{display:grid;grid-template-columns:1fr auto;align-items:center;padding:7px 9px;margin-top:4px;break-inside:avoid;page-break-inside:avoid}.charge.highlight{background:#f4f1eb;border-radius:8px}.charge.total{border-top:1px solid #829a86;border-bottom:1px solid #829a86;font-weight:700;color:#164c3d}
     .sub{font-size:9.5px;margin-top:1px;color:#69736e}.amount{font-weight:700;font-size:13px}.booking-note{font-size:10px;margin:3px 8px 7px}.note{font-size:9.5px;color:#69736e;margin:3px 8px}.footer{border-top:1px solid #829a86;text-align:center;color:#777;font-size:8.5px;margin-top:9px;padding-top:5px;break-inside:avoid;page-break-inside:avoid}
-    @media(max-width:850px){.sheet{width:calc(100% - 24px);min-height:auto;margin:16px auto;padding:22px 16px}.logo{width:95px;height:95px}.row{grid-template-columns:38% 62%}}
+    .sheet[hidden]{display:none!important}.pdf-preview{display:block;width:210mm;max-width:calc(100% - 24px);height:auto;margin:28px auto 42px;box-shadow:0 14px 40px rgba(38,45,41,.14);border-radius:3px}.export-status{margin-right:auto;align-self:center;font-size:12px;color:#164c3d}.download:disabled{opacity:.65;cursor:wait}.booking-note{white-space:pre-wrap;overflow-wrap:anywhere}.row span{overflow-wrap:anywhere}
     @media print{body{background:#fff}.actions{display:none}.sheet{width:210mm;min-height:0;margin:0;padding:8mm 16mm;box-shadow:none;border-radius:0}.info,.pay,.charge,.footer{break-inside:avoid;page-break-inside:avoid}}
-  </style></head><body><nav class="actions"><button class="close" onclick="window.close()">Chiudi</button><button class="download" onclick="window.print()">Scarica PDF</button></nav><main class="sheet"><header><img class="logo" src="/assets/logo/marconi306-logo.png"><div class="business">Locazione turistica privata non imprenditoriale</div><div class="meta">Via Guglielmo Marconi, 306 - 308 · 09045 Quartu Sant'Elena (CA)</div><div class="meta">Locatore: <b>Simone Piga</b> · C.F. <b>PGISMN86T22B354P</b> · marconi306.it</div></header><div class="rule"></div><h1>CONFERMA DI PRENOTAZIONE</h1><section class="info"><div class="row"><b>Ospite</b><span>${guest}</span></div><div class="row"><b>Numero ospiti</b><span>${b.guests} ${b.guests===1?'persona':'persone'}</span></div><div class="row"><b>Check-in</b><span>${checkin}</span></div><div class="row"><b>Check-out</b><span>${checkout}</span></div><div class="row"><b>Durata</b><span>${b.nights} ${b.nights===1?'notte':'notti'}</span></div><div class="row"><b>Tariffa</b><span>${euro(nightlyCents)} / notte</span></div></section><div class="charge highlight"><div>Corrispettivo soggiorno<div class="sub">${euro(nightlyCents)} × ${b.nights} ${b.nights===1?'notte':'notti'}</div></div><div class="amount">${euro(stayCents)}</div></div><div class="charge"><div>Tassa di soggiorno<div class="sub">${taxDescription}</div></div><div>${euro(taxCents)}</div></div><div class="charge total"><div>Totale complessivo</div><div class="amount">${euro(totalCents)}</div></div><h2>MODALITÀ DI PAGAMENTO</h2><section class="pay"><div class="row"><b>Pagamento</b><span>${paymentText}</span></div>${bankRows}${dueRow}<div class="row"><b>Tassa di soggiorno</b><span>${taxPayment}</span></div></section>${receiptRows}${extraNotes}<h2>NOTE</h2><p class="note">La presente conferma attesta la prenotazione del soggiorno presso Marconi306 per il periodo e la tariffa sopra indicati. La camera è riservata esclusivamente agli ospiti indicati; non è consentito organizzare feste né invitare persone esterne.</p><div class="footer">Marconi306 · Via Guglielmo Marconi, 306 - 308 · 09045 Quartu Sant'Elena (CA) · marconi306.it</div></main></body></html>`);
+  </style></head><body><nav class="actions"><span class="export-status" role="status" aria-live="polite"></span><button class="close" onclick="window.close()">Chiudi</button><button class="download" type="button" disabled>Preparazione PDF…</button></nav><main class="sheet"><header><img class="logo" src="/assets/logo/marconi306-logo.png"><div class="business">Locazione turistica privata non imprenditoriale</div><div class="meta">Via Guglielmo Marconi, 306 - 308 · 09045 Quartu Sant'Elena (CA)</div><div class="meta">Locatore: <b>Simone Piga</b> · C.F. <b>PGISMN86T22B354P</b> · marconi306.it</div></header><div class="rule"></div><h1>CONFERMA DI PRENOTAZIONE</h1><section class="info"><div class="row"><b>Ospite</b><span>${guest}</span></div><div class="row"><b>Numero ospiti</b><span>${b.guests} ${b.guests===1?'persona':'persone'}</span></div><div class="row"><b>Check-in</b><span>${checkin}</span></div><div class="row"><b>Check-out</b><span>${checkout}</span></div><div class="row"><b>Durata</b><span>${b.nights} ${b.nights===1?'notte':'notti'}</span></div><div class="row"><b>Tariffa</b><span>${euro(nightlyCents)} / notte</span></div></section><div class="charge highlight"><div>Corrispettivo soggiorno<div class="sub">${euro(nightlyCents)} × ${b.nights} ${b.nights===1?'notte':'notti'}</div></div><div class="amount">${euro(stayCents)}</div></div><div class="charge"><div>Tassa di soggiorno<div class="sub">${taxDescription}</div></div><div>${euro(taxCents)}</div></div><div class="charge total"><div>Totale complessivo</div><div class="amount">${euro(totalCents)}</div></div><h2>MODALITÀ DI PAGAMENTO</h2><section class="pay"><div class="row"><b>Pagamento</b><span>${paymentText}</span></div>${bankRows}${dueRow}<div class="row"><b>Tassa di soggiorno</b><span>${taxPayment}</span></div></section>${receiptRows}${extraNotes}<h2>NOTE</h2><p class="note">La presente conferma attesta la prenotazione del soggiorno presso Marconi306 per il periodo e la tariffa sopra indicati. La camera è riservata esclusivamente agli ospiti indicati; non è consentito organizzare feste né invitare persone esterne.</p><div class="footer">Marconi306 · Via Guglielmo Marconi, 306 - 308 · 09045 Quartu Sant'Elena (CA) · marconi306.it</div></main></body></html>`);
   popup.document.close();
   popup.focus();
+  prepareConfirmationDownload(popup,pdfFileName);
 }
 const cancellationPreviews={
   overlap:'A causa della contemporanea conferma di un’altra prenotazione per le stesse date, la prenotazione dell’ospite è risultata successiva. Verranno comunicate le scuse e il rimborso integrale da effettuare separatamente.',
