@@ -49,8 +49,16 @@ export async function onRequestGet({ request, env }) {
   const statement=env.DB.prepare(`SELECT id,paypal_order_id,paypal_capture_id,status,start_date,end_date,nights,guests,amount_cents,currency,first_name,last_name,email,phone,notes,hold_expires_at,created_at,confirmed_at,terms_version,source,payment_status,payment_method,payment_due_date,payment_reference,receipt_name,receipt_address,receipt_tax_id FROM bookings ${where} ORDER BY start_date DESC,created_at DESC LIMIT 500`);
   const result=bindings.length?await statement.bind(...bindings).all():await statement.all();
   const stats=await env.DB.prepare(`SELECT SUM(CASE WHEN status='CONFIRMED' THEN 1 ELSE 0 END) confirmed,SUM(CASE WHEN status='HOLD' THEN 1 ELSE 0 END) holds,SUM(CASE WHEN status='CANCELLED' THEN 1 ELSE 0 END) cancelled,COALESCE(SUM(CASE WHEN status='CONFIRMED' THEN amount_cents ELSE 0 END),0) revenue_cents FROM bookings`).first();
+  // Archive contacts are opt-in and only returned by the authenticated admin endpoint.
+  // Read the complete confirmed history, independently of the 500-row dashboard limit.
+  const contacts=url.searchParams.get('contacts')==='1'
+    ? (await env.DB.prepare(`SELECT first_name,last_name,email,phone,receipt_name,receipt_address,receipt_tax_id,MAX(created_at) AS latest
+       FROM bookings WHERE status='CONFIRMED' AND source<>'BLOCK'
+       GROUP BY first_name,last_name,email,phone,receipt_name,receipt_address,receipt_tax_id
+       ORDER BY latest DESC`).all()).results||[]
+    : undefined;
   return Response.json(
-    {bookings:result.results||[],stats},
+    {bookings:result.results||[],stats,...(contacts===undefined?{}:{contacts})},
     {headers:{'Cache-Control':'no-store, no-cache, must-revalidate'}}
   );
   } catch (error) {
