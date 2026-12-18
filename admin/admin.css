@@ -45,3 +45,11 @@
 
 /* v10.9 — prenotazioni manuali */
 .inline-actions{display:flex;gap:8px;flex-wrap:wrap}.manual-dialog{width:min(820px,calc(100% - 24px))}.manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.manual-grid label{display:grid;gap:7px;font-weight:700}.manual-grid input,.manual-grid select,.manual-grid textarea{width:100%}.manual-notes,.manual-wide{grid-column:1/-1}.manual-section-title{grid-column:1/-1;margin:8px 0 -2px;padding-top:14px;border-top:1px solid var(--line);font-family:Georgia,serif;font-size:1.15rem;font-weight:800;color:var(--ink)}.manual-section-title small{font-family:inherit;font-size:.75rem;font-weight:500;color:var(--muted)}.source-pill,.payment-pill{display:inline-flex;border-radius:999px;padding:4px 8px;font-size:.68rem;font-weight:850;margin-left:6px;background:var(--soft);color:var(--ink-2)}.payment-pill.UNPAID{background:#fff0c9;color:#7d5708}.payment-pill.PAID{background:#dff3e5;color:#23633a}@media(max-width:650px){.manual-grid{grid-template-columns:1fr}.manual-notes,.manual-wide,.manual-section-title{grid-column:auto}.inline-actions{width:100%}.inline-actions button{flex:1}}
+
+/* Suggerimenti da storico prenotazioni */
+.contact-suggest{position:relative;min-width:0}
+.contact-suggest-menu[hidden]{display:none}
+.contact-suggest-menu{position:absolute;z-index:5;top:calc(100% - 5px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 10px 24px rgba(18,61,50,.16);max-height:230px;overflow:auto;padding:4px}
+.contact-suggest-option{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:10px 12px;border-radius:7px;background:#fff;color:var(--ink);text-align:left;white-space:normal;overflow-wrap:anywhere;font-weight:600}
+.contact-suggest-option:hover,.contact-suggest-option[aria-selected="true"]{background:var(--accent-soft)}
+.contact-suggest-option small{font-weight:400;color:#65716a;font-size:.78rem}
