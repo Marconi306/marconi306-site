@@ -1,4 +1,4 @@
-const state = { token: sessionStorage.getItem('m306_admin_token') || '', bookings: [], visibleBookings: [] };
+const state = { token: sessionStorage.getItem('m306_admin_token') || '', bookings: [], visibleBookings: [], contacts: [] };
 const $ = selector => document.querySelector(selector);
 const loginView = $('#login-view');
 const adminView = $('#admin-view');
@@ -34,7 +34,7 @@ async function api(path, options={}) {
 }
 
 function showAdmin() { loginView.hidden = true; adminView.hidden = false; setTodayLabel(); loadBookings().then(loadPricing); }
-function logout() { state.token=''; sessionStorage.removeItem('m306_admin_token'); adminView.hidden=true; loginView.hidden=false; }
+function logout() { state.token=''; state.contacts=[]; state.bookings=[]; state.visibleBookings=[]; $('#manual-form').reset(); if($('#manual-dialog').open) $('#manual-dialog').close(); sessionStorage.removeItem('m306_admin_token'); adminView.hidden=true; loginView.hidden=false; }
 function notify(message) { const el=$('#notice'); el.textContent=message; el.hidden=false; setTimeout(()=>el.hidden=true,6000); }
 function setTodayLabel(){ $('#today-label').textContent=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date()); }
 
@@ -49,8 +49,9 @@ $('#login-form').addEventListener('submit', async event => {
 async function loadBookings() {
   $('#loading').hidden=false; $('#empty').hidden=true; list.innerHTML='';
   try {
-    const data=await api('/api/admin/bookings?status=ALL');
+    const data=await api('/api/admin/bookings?status=ALL&contacts=1');
     state.bookings=data.bookings || [];
+    state.contacts=Array.isArray(data.contacts)?data.contacts:state.bookings.filter(b=>b.status==='CONFIRMED'&&b.source!=='BLOCK');
     renderDashboard(data.stats || {});
     applyFilters();
   } catch(err){ notify(err.message); }
@@ -432,6 +433,79 @@ function exportCsv(){
 
 
 const manualDialog=$('#manual-dialog');
+
+/* Rubrica ricavata dalle prenotazioni confermate, senza copie sul dispositivo. */
+function contactText(value){return String(value??'').trim();}
+function contactKey(value){return contactText(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it-IT').replace(/\s+/g,' ');}
+function contactProfiles(rows,kind){
+  const fields=kind==='guest'?['email','phone']:['receipt_address','receipt_tax_id'];
+  const names=kind==='guest'?['first_name','last_name']:['receipt_name'];
+  const profiles=[];
+  for(const row of rows){
+    if(!names.every(key=>contactText(row[key])))continue;
+    const profile=Object.fromEntries([...names,...fields].map(key=>[key,contactText(row[key])]));
+    const sameName=other=>names.every(key=>contactKey(other[key])===contactKey(profile[key]));
+    // Prefer a complete compatible profile to an older/incomplete duplicate;
+    // never combine non-matching contact or fiscal fields from different people.
+    const covers=(a,b)=>fields.every(key=>!b[key]||contactKey(a[key])===contactKey(b[key]));
+    if(profiles.some(other=>sameName(other)&&covers(other,profile)))continue;
+    for(let i=profiles.length-1;i>=0;i--)if(sameName(profiles[i])&&covers(profile,profiles[i]))profiles.splice(i,1);
+    profiles.push(profile);
+  }
+  return profiles;
+}
+function contactMatches(rows,kind,query){
+  const q=contactKey(query); if(!q)return [];
+  return contactProfiles(rows,kind).map(profile=>{
+    const title=kind==='guest'?guestName(profile):profile.receipt_name;
+    const detail=kind==='guest'?[profile.email,profile.phone].filter(Boolean).join(' · '):[profile.receipt_address,profile.receipt_tax_id].filter(Boolean).join(' · ');
+    const key=contactKey(title), searchable=contactKey(title+' '+detail);
+    return {profile,title,detail,rank:key.startsWith(q)?0:key.includes(q)?1:2,match:q.split(' ').every(word=>searchable.includes(word))};
+  }).filter(item=>item.match).sort((a,b)=>a.rank-b.rank).slice(0,8);
+}
+function applyContact(kind,profile){
+  const fields=kind==='guest'
+    ? {'manual-first-name':'first_name','manual-last-name':'last_name','manual-email':'email','manual-phone':'phone'}
+    : {'manual-receipt-name':'receipt_name','manual-receipt-address':'receipt_address','manual-receipt-tax-id':'receipt_tax_id'};
+  for(const [id,key] of Object.entries(fields))document.getElementById(id).value=profile[key]||'';
+}
+function initContactSuggestions(id,kind){
+  const input=document.getElementById(id),label=input.closest('label');
+  const wrapper=document.createElement('div');wrapper.className='contact-suggest'+(label.classList.contains('manual-wide')?' manual-wide':'');
+  label.before(wrapper);wrapper.append(label);
+  const menu=document.createElement('div');menu.className='contact-suggest-menu';menu.id=id+'-suggestions';menu.hidden=true;menu.setAttribute('role','listbox');menu.setAttribute('aria-label',kind==='guest'?'Ospiti già registrati':'Intestatari già registrati');wrapper.append(menu);
+  input.autocomplete='off';input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls',menu.id);input.setAttribute('aria-expanded','false');
+  let matches=[],active=-1;
+  function close(){menu.hidden=true;menu.replaceChildren();active=-1;matches=[];input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');}
+  function choose(index){if(!matches[index])return;applyContact(kind,matches[index].profile);close();input.focus();}
+  function highlight(index){active=index;[...menu.children].forEach((option,i)=>option.setAttribute('aria-selected',String(i===index)));if(index>=0){input.setAttribute('aria-activedescendant',menu.children[index].id);menu.children[index].scrollIntoView({block:'nearest'});}else input.removeAttribute('aria-activedescendant');}
+  function render(){
+    close();if($('#manual-source').value==='BLOCK')return;
+    matches=contactMatches(state.contacts,kind,input.value);if(!matches.length)return;
+    for(const [i,item] of matches.entries()){
+      const option=document.createElement('button');option.type='button';option.className='contact-suggest-option';option.id=menu.id+'-'+i;option.tabIndex=-1;option.setAttribute('role','option');option.setAttribute('aria-selected','false');
+      const title=document.createElement('strong');title.textContent=item.title;option.append(title);
+      if(item.detail){const detail=document.createElement('small');detail.textContent=item.detail;option.append(detail);}
+      option.addEventListener('pointerdown',event=>event.preventDefault());option.addEventListener('click',()=>choose(i));menu.append(option);
+    }
+    menu.hidden=false;input.setAttribute('aria-expanded','true');
+  }
+  input.addEventListener('input',render);
+  input.addEventListener('keydown',event=>{
+    if(event.key==='ArrowDown'&&menu.hidden)render();
+    if(menu.hidden)return;
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();highlight(active<0?(event.key==='ArrowDown'?0:matches.length-1):(active+(event.key==='ArrowDown'?1:-1)+matches.length)%matches.length);}
+    else if(event.key==='Enter'&&active>=0){event.preventDefault();choose(active);}
+    else if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();}
+  });
+  wrapper.addEventListener('focusout',event=>{if(!wrapper.contains(event.relatedTarget))close();});
+  manualDialog.addEventListener('close',close);
+  $('#manual-form').addEventListener('reset',close);
+}
+
+initContactSuggestions('manual-first-name','guest');
+initContactSuggestions('manual-last-name','guest');
+initContactSuggestions('manual-receipt-name','receipt');
 function openManualDialog(b=null){
   if(dialog.open)dialog.close();
   $('#manual-form').reset(); $('#manual-id').value=b?.id||''; $('#manual-title').textContent=b?'Modifica prenotazione':'Nuova prenotazione';
