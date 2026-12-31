@@ -59,6 +59,13 @@
   #mobile-menu.mobile-menu{display:none!important;position:fixed;left:16px;right:16px;top:118px;z-index:115!important;background:rgba(255,253,249,.99);border:1px solid var(--line);border-radius:18px;padding:12px 18px 18px;box-shadow:0 22px 70px rgba(20,20,20,.18);max-height:calc(100vh - 136px);overflow:auto}
   #mobile-menu.mobile-menu.is-open{display:block!important}
 }
+/* v10.9.9: schede navigabili verso Google Maps */
+#locali a.local-card,#spiagge a.beach-card{text-decoration:none;cursor:pointer}
+#locali a.local-card:focus-visible,#spiagge a.beach-card:focus-visible{outline:3px solid var(--sage-dark);outline-offset:3px}
+#locali .local-card-image.local-card-placeholder{display:grid;place-items:center;background:linear-gradient(145deg,var(--sage-light),var(--cream));color:var(--sage-dark)}
+#locali .local-card-placeholder span{display:grid;place-items:center;width:76px;height:76px;font-size:2.6rem;border:1px solid var(--line);border-radius:50%;background:var(--paper)}
+#spiagge .beach-directions{display:block;color:white;font-size:.82rem;font-weight:800;margin:10px 0 0;text-underline-offset:3px}
+#spiagge a.beach-card:hover .beach-directions{text-decoration:underline}
 </style>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -296,7 +303,7 @@
 </a>
 <article class="place-card no-link">
 <img alt="Facciata e ingresso di Marconi306 a Quartu Sant'Elena" loading="lazy" src="assets/img/facciata-02.jpeg"/>
-<div class="place-copy"><span>📍 Qui ti trovi</span><h3>Marconi306</h3><p>Camera privata con ingresso indipendente nel cuore del centro storico di Quartu Sant'Elena.</p></div>
+<div class="place-copy"><span>📍 Ti trovi qui</span><h3>Marconi306</h3><p>Camera privata con ingresso indipendente nel cuore del centro storico di Quartu Sant'Elena.</p></div>
 </article>
 </div>
 <p class="places-note">Grazie alla posizione centrale puoi esplorare Quartu a piedi e raggiungere facilmente  Cagliari, il Poetto e il Parco di Molentargius. Le fermate BUS CTM e ARST nelle immediate vicinanze collegano comodamente le più belle spiagge del Sud Sardegna.</p>
@@ -314,73 +321,73 @@
 </nav>
 <div class="local-categories"><details class="local-category" id="local-colazione" open="">
 <summary class="local-category-title"><span class="local-category-name"><span>☕</span><strong>Colazione</strong></span><span class="local-category-count">3 locali</span></summary>
-<div class="local-grid"><article class="local-card">
-<a aria-label="Apri EGO Café Bar Lounge su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=EGO+Caf%C3%A9+Bar+Lounge+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="EGO Café Bar Lounge a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/ego-cafe.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">☕</span><span class="local-walk">📍 230 m · 🚶 3 min</span><span class="local-nearby">★ A 3 minuti</span></div><h3>EGO Café Bar Lounge</h3><p>Caffè, colazioni e atmosfera lounge.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=EGO+Caf%C3%A9+Bar+Lounge+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article><article class="local-card">
-<a aria-label="Apri La Padaria su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=La+Padaria+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="La Padaria a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/la-padaria.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">☕</span><span class="local-walk">📍 290 m · 🚶 4 min</span></div><h3>La Padaria</h3><p>Pane, lievitati e colazioni artigianali.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=La+Padaria+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article><article class="local-card">
-<a aria-label="Apri Dulcis Pasticceria su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Dulcis+Pasticceria+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Dulcis Pasticceria a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/dulcis.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">☕</span><span class="local-walk">📍 550 m · 🚶 7 min</span></div><h3>Dulcis Pasticceria</h3><p>Pasticceria e dolci per iniziare bene la giornata.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Dulcis+Pasticceria+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article></div>
+<div class="local-grid"><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=EGO+Caf%C3%A9+Bar+Lounge+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per EGO Café Bar Lounge su Google Maps">
+<div class="local-card-image"><img alt="EGO Café Bar Lounge a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/ego-cafe.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">☕</span><span class="local-walk">📍 230 m · 🚶 3 min</span><span class="local-nearby">★ A 3 minuti</span></div><h3>EGO Café Bar Lounge</h3><p>Caffè, colazioni e atmosfera lounge.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=La+Padaria+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per La Padaria su Google Maps">
+<div class="local-card-image"><img alt="La Padaria a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/la-padaria.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">☕</span><span class="local-walk">📍 290 m · 🚶 4 min</span></div><h3>La Padaria</h3><p>Pane, lievitati e colazioni artigianali.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Dulcis+Pasticceria+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Dulcis Pasticceria su Google Maps">
+<div class="local-card-image"><img alt="Dulcis Pasticceria a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/dulcis.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">☕</span><span class="local-walk">📍 550 m · 🚶 7 min</span></div><h3>Dulcis Pasticceria</h3><p>Pasticceria e dolci per iniziare bene la giornata.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a></div>
 </details><details class="local-category" id="local-aperitivo">
 <summary class="local-category-title"><span class="local-category-name"><span>🍹</span><strong>Aperitivo</strong></span><span class="local-category-count">3 locali</span></summary>
-<div class="local-grid"><article class="local-card">
-<a aria-label="Apri Enoteca Wineria Sant'Elena su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Enoteca+Wineria+Sant%27Elena+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Enoteca Wineria Sant'Elena a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/wineria-santelena.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍹</span><span class="local-walk">📍 140 m · 🚶 2 min</span><span class="local-nearby">★ A 2 minuti</span></div><h3>Enoteca Wineria Sant'Elena</h3><p>Vini, taglieri e aperitivi nel centro storico.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Enoteca+Wineria+Sant%27Elena+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article><article class="local-card">
-<a aria-label="Apri The Old Tips su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=The+Old+Tips+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="The Old Tips a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/the-old-tips.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍹</span><span class="local-walk">📍 90 m · 🚶 1 min</span><span class="local-nearby">★ A 1 minuto</span></div><h3>The Old Tips</h3><p>Drink e atmosfera informale in un locale caratteristico.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=The+Old+Tips+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article><article class="local-card">
-<a aria-label="Apri Locanda Caddeo su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Locanda+Caddeo+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Locanda Caddeo a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/locanda-caddeo.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍹</span><span class="local-walk">📍 800 m · 🚶 11 min</span></div><h3>Locanda Caddeo</h3><p>Un indirizzo piacevole per aperitivo e serata.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Locanda+Caddeo+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article></div>
+<div class="local-grid"><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Enoteca+Wineria+Sant%27Elena+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Enoteca Wineria Sant&#x27;Elena su Google Maps">
+<div class="local-card-image"><img alt="Enoteca Wineria Sant'Elena a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/wineria-santelena.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍹</span><span class="local-walk">📍 140 m · 🚶 2 min</span><span class="local-nearby">★ A 2 minuti</span></div><h3>Enoteca Wineria Sant'Elena</h3><p>Vini, taglieri e aperitivi nel centro storico.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=The+Old+Tips+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per The Old Tips su Google Maps">
+<div class="local-card-image"><img alt="The Old Tips a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/the-old-tips.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍹</span><span class="local-walk">📍 90 m · 🚶 1 min</span><span class="local-nearby">★ A 1 minuto</span></div><h3>The Old Tips</h3><p>Drink e atmosfera informale in un locale caratteristico.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Locanda+Caddeo+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Locanda Caddeo su Google Maps">
+<div class="local-card-image"><img alt="Locanda Caddeo a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/locanda-caddeo.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍹</span><span class="local-walk">📍 800 m · 🚶 11 min</span></div><h3>Locanda Caddeo</h3><p>Un indirizzo piacevole per aperitivo e serata.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a></div>
 </details><details class="local-category" id="local-pizza">
 <summary class="local-category-title"><span class="local-category-name"><span>🍕</span><strong>Pizza</strong></span><span class="local-category-count">3 locali</span></summary>
-<div class="local-grid"><article class="local-card">
-<a aria-label="Apri Vecchio Forno su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Vecchio+Forno+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Vecchio Forno a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/vecchio-forno.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍕</span><span class="local-walk">📍 180 m · 🚶 3 min</span><span class="local-nearby">★ A 3 minuti</span></div><h3>Vecchio Forno</h3><p>Pizza in piazza, accanto alla Basilica.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Vecchio+Forno+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article><article class="local-card">
-<a aria-label="Apri Antares su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Antares+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Antares a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/antares.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍕</span><span class="local-walk">📍 500 m · 🚶 7 min</span></div><h3>Antares</h3><p>Pizzeria e bisteccheria con tavoli all’aperto.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Antares+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article><article class="local-card">
-<a aria-label="Apri Rosanna su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Rosanna+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Rosanna a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/rosanna.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍕</span><span class="local-walk">📍 850 m · 🚶 11 min</span></div><h3>Rosanna</h3><p>Pizza e atmosfera vivace all’aperto.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Rosanna+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article></div>
+<div class="local-grid"><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Vecchio+Forno+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Vecchio Forno su Google Maps">
+<div class="local-card-image"><img alt="Vecchio Forno a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/vecchio-forno.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍕</span><span class="local-walk">📍 180 m · 🚶 3 min</span><span class="local-nearby">★ A 3 minuti</span></div><h3>Vecchio Forno</h3><p>Pizza in piazza, accanto alla Basilica.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Antares+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Antares su Google Maps">
+<div class="local-card-image"><img alt="Antares a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/antares.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍕</span><span class="local-walk">📍 500 m · 🚶 7 min</span></div><h3>Antares</h3><p>Pizzeria e bisteccheria con tavoli all’aperto.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Rosanna+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Rosanna su Google Maps">
+<div class="local-card-image"><img alt="Rosanna a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/rosanna.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍕</span><span class="local-walk">📍 850 m · 🚶 11 min</span></div><h3>Rosanna</h3><p>Pizza e atmosfera vivace all’aperto.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a></div>
 </details><details class="local-category" id="local-cena">
 <summary class="local-category-title"><span class="local-category-name"><span>🍝</span><strong>Cena</strong></span><span class="local-category-count">3 locali</span></summary>
-<div class="local-grid"><article class="local-card">
-<a aria-label="Apri Pani e Casu su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Pani+e+Casu+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Pani e Casu a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/pani-e-casu.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍝</span><span class="local-walk">📍 140 m · 🚶 2 min</span><span class="local-nearby">★ A 2 minuti</span></div><h3>Pani e Casu</h3><p>Cucina sarda e sapori della tradizione.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Pani+e+Casu+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article><article class="local-card">
-<a aria-label="Apri Arké su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Ark%C3%A9+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Arké a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/arke.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍝</span><span class="local-walk">📍 500 m · 🚶 7 min</span></div><h3>Arké</h3><p>Una proposta curata per una cena speciale.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Ark%C3%A9+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article><article class="local-card">
-<a aria-label="Apri Pata Negra – La Jamoneria su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Pata+Negra+%E2%80%93+La+Jamoneria+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Pata Negra – La Jamoneria a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/pata-negra.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍝</span><span class="local-walk">📍 130 m · 🚶 2 min</span><span class="local-nearby">★ A 2 minuti</span></div><h3>Pata Negra – La Jamoneria</h3><p>Taglieri, prosciutti iberici e ottimi vini.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Pata+Negra+%E2%80%93+La+Jamoneria+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article></div>
+<div class="local-grid"><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Pani+e+Casu+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Pani e Casu su Google Maps">
+<div class="local-card-image"><img alt="Pani e Casu a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/pani-e-casu.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍝</span><span class="local-walk">📍 140 m · 🚶 2 min</span><span class="local-nearby">★ A 2 minuti</span></div><h3>Pani e Casu</h3><p>Cucina sarda e sapori della tradizione.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Ark%C3%A9+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Arké su Google Maps">
+<div class="local-card-image"><img alt="Arké a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/arke.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍝</span><span class="local-walk">📍 500 m · 🚶 7 min</span></div><h3>Arké</h3><p>Una proposta curata per una cena speciale.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Antica+Trattoria+Dar+Mammozzaro%2C+Via+Cagliari+33%2C+Quartu+Sant%E2%80%99Elena%2C+Italia&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Antica Trattoria Dar Mammozzaro su Google Maps">
+<div class="local-card-image local-card-placeholder" aria-hidden="true"><span>🍝</span></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍝</span><span class="local-walk">📍 circa 1,3 km · 🚶 16 min</span></div><h3>Antica Trattoria Dar Mammozzaro</h3><p>Trattoria di cucina romana, con carbonara, amatriciana e piatti della tradizione.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a></div>
 </details><details class="local-category" id="local-sushi">
 <summary class="local-category-title"><span class="local-category-name"><span>🍣</span><strong>Sushi</strong></span><span class="local-category-count">3 locali</span></summary>
-<div class="local-grid"><article class="local-card">
-<a aria-label="Apri Miyabi su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Miyabi+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Miyabi a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/miyabi.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍣</span><span class="local-walk">📍 350 m · 🚶 5 min</span></div><h3>Miyabi</h3><p>Cucina giapponese moderna in un ambiente elegante.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Miyabi+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article><article class="local-card">
-<a aria-label="Apri Koko Sushi su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Koko+Sushi+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Koko Sushi a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/koko-sushi.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍣</span><span class="local-walk">📍 500 m · 🚶 7 min</span></div><h3>Koko Sushi</h3><p>Sushi e specialità giapponesi.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Koko+Sushi+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article><article class="local-card">
-<a aria-label="Apri Taiji su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Taiji+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Taiji a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/taiji.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍣</span><span class="local-walk">📍 450 m · 🚶 6 min</span></div><h3>Taiji</h3><p>Sushi, poke bowl e cucina asiatica.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Taiji+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article></div>
+<div class="local-grid"><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Miyabi+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Miyabi su Google Maps">
+<div class="local-card-image"><img alt="Miyabi a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/miyabi.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍣</span><span class="local-walk">📍 350 m · 🚶 5 min</span></div><h3>Miyabi</h3><p>Cucina giapponese moderna in un ambiente elegante.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Koko+Sushi+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Koko Sushi su Google Maps">
+<div class="local-card-image"><img alt="Koko Sushi a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/koko-sushi.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍣</span><span class="local-walk">📍 500 m · 🚶 7 min</span></div><h3>Koko Sushi</h3><p>Sushi e specialità giapponesi.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Taiji+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Taiji su Google Maps">
+<div class="local-card-image"><img alt="Taiji a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/taiji.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍣</span><span class="local-walk">📍 450 m · 🚶 6 min</span></div><h3>Taiji</h3><p>Sushi, poke bowl e cucina asiatica.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a></div>
 </details><details class="local-category" id="local-gelato">
 <summary class="local-category-title"><span class="local-category-name"><span>🍦</span><strong>Gelato</strong></span><span class="local-category-count">2 locali</span></summary>
-<div class="local-grid"><article class="local-card">
-<a aria-label="Apri Kremet su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Kremet+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Kremet a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/kremet.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍦</span><span class="local-walk">📍 500 m · 🚶 7 min</span></div><h3>Kremet</h3><p>Gelateria artigianale per una pausa fresca.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Kremet+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article><article class="local-card">
-<a aria-label="Apri Ice Street su Google Maps" class="local-card-image" href="https://www.google.com/maps/search/?api=1&amp;query=Ice+Street+Quartu+Sant%27Elena" rel="noopener" target="_blank"><img alt="Ice Street a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/ice-street.jpg"/></a>
-<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍦</span><span class="local-walk">📍 750 m · 🚶 11 min</span></div><h3>Ice Street</h3><p>Gelato e dolci nel cuore di Quartu.</p><a class="local-link" href="https://www.google.com/maps/search/?api=1&amp;query=Ice+Street+Quartu+Sant%27Elena" rel="noopener" target="_blank"><span>Indicazioni</span><span aria-hidden="true">↗</span></a></div>
-</article></div>
+<div class="local-grid"><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Kremet+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Kremet su Google Maps">
+<div class="local-card-image"><img alt="Kremet a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/kremet.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍦</span><span class="local-walk">📍 500 m · 🚶 7 min</span></div><h3>Kremet</h3><p>Gelateria artigianale per una pausa fresca.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a><a class="local-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Ice+Street+Quartu+Sant%27Elena&amp;travelmode=walking" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Ice Street su Google Maps">
+<div class="local-card-image"><img alt="Ice Street a Quartu Sant'Elena" loading="lazy" src="assets/img/locali/ice-street.jpg"/></div>
+<div class="local-card-body"><div class="local-card-top"><span class="local-pin">🍦</span><span class="local-walk">📍 750 m · 🚶 11 min</span></div><h3>Ice Street</h3><p>Gelato e dolci nel cuore di Quartu.</p><span class="local-link"><span>Indicazioni</span><span aria-hidden="true">↗</span></span></div>
+</a></div>
 </details></div></div>
 </section>
 <section class="section beaches" id="spiagge">
@@ -389,62 +396,62 @@
 <p class="lead">Da Quartu Sant'Elena puoi esplorare il litorale meridionale, dal Poetto a Mari Pintau, Villasimius, Costa Rei e Chia. Alcune località sono raggiungibili anche con collegamenti con bus CTM o ARST, variabili in base alla destinazione e alla stagione.</p>
 </div>
 <div class="container beach-grid">
-<article class="beach-card">
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+del+Poetto%2C+Quartu+Sant%27Elena%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Poetto su Google Maps">
 <img alt="Poetto - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-poetto.jpg">
-<div class="beach-copy"><span>🚗 12 min da Marconi306</span><h3>Poetto</h3><p>La spiaggia simbolo di Cagliari e Quartu Sant'Elena, ideale per mare, sport e relax.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 12 min da Marconi306</span><h3>Poetto</h3><p>La spiaggia simbolo di Cagliari e Quartu Sant'Elena, ideale per mare, sport e relax.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+di+Mari+Pintau%2C+Quartu+Sant%27Elena%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Mari Pintau su Google Maps">
 <img alt="Mari Pintau - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-mari-pintau.jpg">
-<div class="beach-copy"><span>🚗 25 min da Marconi306</span><h3>Mari Pintau</h3><p>Una delle calette più iconiche della costa di Quartu, famosa per il mare turchese.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 25 min da Marconi306</span><h3>Mari Pintau</h3><p>Una delle calette più iconiche della costa di Quartu, famosa per il mare turchese.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+di+Solanas%2C+Sinnai%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Solanas su Google Maps">
 <img alt="Solanas - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-solanas.jpg">
-<div class="beach-copy"><span>🚗 35 min da Marconi306</span><h3>Solanas</h3><p>Una lunga spiaggia di sabbia dorata e mare cristallino, perfetta per famiglie e relax.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 35 min da Marconi306</span><h3>Solanas</h3><p>Una lunga spiaggia di sabbia dorata e mare cristallino, perfetta per famiglie e relax.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+di+Campus%2C+Villasimius%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Campus su Google Maps">
 <img alt="Campus - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-campus.jpg">
-<div class="beach-copy"><span>🚗 45 min da Marconi306</span><h3>Campus</h3><p>Una baia tranquilla con acque trasparenti, ideale per una giornata rilassante.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 45 min da Marconi306</span><h3>Campus</h3><p>Una baia tranquilla con acque trasparenti, ideale per una giornata rilassante.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+di+Campulongu%2C+Villasimius%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Campulongu su Google Maps">
 <img alt="Campulongu - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-campulongu.jpg">
-<div class="beach-copy"><span>🚗 45 min da Marconi306</span><h3>Campulongu</h3><p>Una baia elegante e riparata, con mare limpido e paesaggi naturali.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 45 min da Marconi306</span><h3>Campulongu</h3><p>Una baia elegante e riparata, con mare limpido e paesaggi naturali.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+di+Porto+Giunco%2C+Villasimius%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Porto Giunco su Google Maps">
 <img alt="Porto Giunco - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-porto-giunco.jpg">
-<div class="beach-copy"><span>🚗 50 min da Marconi306</span><h3>Porto Giunco</h3><p>Una delle spiagge più iconiche della Sardegna, dominata dalla storica torre.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 50 min da Marconi306</span><h3>Porto Giunco</h3><p>Una delle spiagge più iconiche della Sardegna, dominata dalla storica torre.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+di+Simius%2C+Villasimius%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Simius su Google Maps">
 <img alt="Simius - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-simius.jpg">
-<div class="beach-copy"><span>🚗 50 min da Marconi306</span><h3>Simius</h3><p>Sabbia chiara, fondali bassi e acqua cristallina: ideale anche per famiglie.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 50 min da Marconi306</span><h3>Simius</h3><p>Sabbia chiara, fondali bassi e acqua cristallina: ideale anche per famiglie.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+di+Punta+Molentis%2C+Villasimius%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Punta Molentis su Google Maps">
 <img alt="Punta Molentis - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-punta-molentis.jpg">
-<div class="beach-copy"><span>🚗 55 min da Marconi306</span><h3>Punta Molentis</h3><p>Una baia spettacolare tra mare turchese e rocce granitiche.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 55 min da Marconi306</span><h3>Punta Molentis</h3><p>Una baia spettacolare tra mare turchese e rocce granitiche.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+di+Cala+Sinzias%2C+Castiadas%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Cala Sinzias su Google Maps">
 <img alt="Cala Sinzias - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-cala-sinzias.jpg">
-<div class="beach-copy"><span>🚗 55 min da Marconi306</span><h3>Cala Sinzias</h3><p>Una lunga distesa di sabbia chiara con mare turchese e ampi spazi.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 55 min da Marconi306</span><h3>Cala Sinzias</h3><p>Una lunga distesa di sabbia chiara con mare turchese e ampi spazi.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+Scoglio+di+Peppino%2C+Costa+Rei%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Scoglio di Peppino su Google Maps">
 <img alt="Scoglio di Peppino - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-scoglio-peppino.jpg">
-<div class="beach-copy"><span>🚗 60 min da Marconi306</span><h3>Scoglio di Peppino</h3><p>Il celebre scoglio granitico della Costa Rei, circondato da acque basse e trasparenti.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 60 min da Marconi306</span><h3>Scoglio di Peppino</h3><p>Il celebre scoglio granitico della Costa Rei, circondato da acque basse e trasparenti.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+di+Costa+Rei%2C+Muravera%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Costa Rei su Google Maps">
 <img alt="Costa Rei - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-costa-rei.jpg">
-<div class="beach-copy"><span>🚗 60 min da Marconi306</span><h3>Costa Rei</h3><p>Una delle spiagge più estese del sud Sardegna, con sabbia finissima e mare caraibico.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 60 min da Marconi306</span><h3>Costa Rei</h3><p>Una delle spiagge più estese del sud Sardegna, con sabbia finissima e mare caraibico.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+di+Su+Giudeu%2C+Chia%2C+Domus+de+Maria%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Su Giudeu su Google Maps">
 <img alt="Su Giudeu - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-su-giudeu.jpg">
-<div class="beach-copy"><span>🚗 70 min da Marconi306</span><h3>Su Giudeu</h3><p>Una spiaggia celebre di Chia, con sabbia dorata e il caratteristico isolotto.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 70 min da Marconi306</span><h3>Su Giudeu</h3><p>Una spiaggia celebre di Chia, con sabbia dorata e il caratteristico isolotto.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+di+Cala+Cipolla%2C+Chia%2C+Domus+de+Maria%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Cala Cipolla su Google Maps">
 <img alt="Cala Cipolla - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-cala-cipolla.jpg">
-<div class="beach-copy"><span>🚗 75 min da Marconi306</span><h3>Cala Cipolla</h3><p>Una piccola baia immersa nella macchia mediterranea, naturale e suggestiva.</p></div>
-</img></article>
-<article class="beach-card">
+<div class="beach-copy"><span>🚗 75 min da Marconi306</span><h3>Cala Cipolla</h3><p>Una piccola baia immersa nella macchia mediterranea, naturale e suggestiva.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
+<a class="beach-card" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spiaggia+di+Tuerredda%2C+Teulada%2C+Sardegna&amp;travelmode=driving" target="_blank" rel="noopener" aria-label="Indicazioni stradali per Tuerredda su Google Maps">
 <img alt="Tuerredda - spiaggia del Sud Sardegna" loading="lazy" src="assets/img/beach-tuerredda.jpg">
-<div class="beach-copy"><span>🚗 75 min da Marconi306</span><h3>Tuerredda</h3><p>Una delle spiagge più amate della Sardegna, con acque cristalline e isolotto panoramico.</p></div>
-</img></article>
+<div class="beach-copy"><span>🚗 75 min da Marconi306</span><h3>Tuerredda</h3><p>Una delle spiagge più amate della Sardegna, con acque cristalline e isolotto panoramico.</p><strong class="beach-directions">Indicazioni ↗</strong></div>
+</a>
 </div>
 </section><section class="section transport mobility" id="trasporti">
 <div class="container mobility-head">
