@@ -448,7 +448,7 @@ body{top:0!important}
   .language-switcher{flex:0 0 auto;margin-left:0}
 }
 @media (min-width:1500px){
-  .header{padding-left:clamp(42px,7vw,140px);padding-right:clamp(42px,4.5vw,90px)}
+  .header{padding-left:5vw;padding-right:clamp(42px,4.5vw,90px)}
 }
 
 /* v9.4 — prenotazione e pagamento diretto */
