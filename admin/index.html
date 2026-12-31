@@ -7,16 +7,18 @@
   <meta name="theme-color" content="#173d33">
   <title>Dashboard prenotazioni | Marconi306</title>
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="/admin/admin.css?v=10.9">
+  <link rel="stylesheet" href="/admin/admin.css?v=11.0-lab6">
 </head>
 <body>
   <main class="shell">
     <section id="login-view" class="login-card">
-      <img src="/assets/logo/marconi306-mark.png" alt="" class="mark">
+      <img src="/assets/logo/marconi306-logo-header.png" alt="Marconi306" class="login-logo" width="668" height="597">
       <p class="eyebrow">MARCONI306</p>
       <h1>Pannello prenotazioni</h1>
-      <p class="muted">Inserisci la password amministratore.</p>
+      <p class="muted">Accedi con il tuo nome utente.</p>
       <form id="login-form">
+        <label for="username">Nome utente</label>
+        <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
         <label for="password">Password</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required>
         <button type="submit">Accedi</button>
@@ -32,6 +34,7 @@
           <p class="muted" id="today-label"></p>
         </div>
         <div class="header-actions">
+          <span id="admin-name" class="muted"></span>
           <a href="/" class="secondary">Apri il sito</a>
           <button id="logout" class="secondary">Esci</button>
         </div>
@@ -50,6 +53,18 @@
         </div>
       </section>
 
+
+      <section class="management-card" aria-labelledby="checkin-heading">
+        <div class="section-head management-head checkin-head">
+          <div><p class="eyebrow">OSPITI IN ARRIVO</p><h2 id="checkin-heading">Self check-in</h2></div>
+          <div class="inline-actions"><button id="checkin-access" type="button" class="secondary compact">Accesso e Wi-Fi</button><button id="checkin-guide" type="button" class="secondary compact">Guida</button><button id="checkin-rules" type="button" class="secondary compact">Regolamento</button><button id="checkin-notifications" type="button" class="secondary compact">Notifiche</button><button id="checkin-history" type="button" class="secondary compact">Registro</button></div>
+        </div>
+        <div id="checkin-tabs" class="tabs"></div>
+        <p id="checkin-notice" class="notice" role="status" hidden></p>
+        <div id="checkin-loading" class="loading">Caricamento…</div>
+        <section id="checkin-list" class="booking-list" aria-live="polite"></section>
+        <p id="checkin-empty" class="empty" hidden>Nessuna registrazione in questo elenco.</p>
+      </section>
 
       <section class="management-card pricing-manager" aria-labelledby="pricing-title">
         <div class="section-head management-head">
@@ -145,6 +160,14 @@
     </form>
   </dialog>
 
+  <dialog id="checkin-dialog" class="checkin-dialog">
+    <div class="dialog-head">
+      <div><p class="eyebrow" id="checkin-eyebrow">SELF CHECK-IN</p><h2 id="checkin-title-text">Registrazione</h2></div>
+      <button type="button" id="close-checkin-dialog" class="icon-button" aria-label="Chiudi">×</button>
+    </div>
+    <div id="checkin-content"></div>
+  </dialog>
+
   <dialog id="details-dialog">
     <div class="dialog-head">
       <div><p class="eyebrow">DETTAGLIO PRENOTAZIONE</p><h2 id="dialog-title">Prenotazione</h2></div>
@@ -178,6 +201,8 @@
     </form>
   </dialog>
 
-  <script src="/admin/admin.js?v=10.9" defer></script>
+  <script src="/admin/admin.js?v=11.0-lab5" defer></script>
+  <script src="/admin/checkin.js?v=11.0-lab5" defer></script>
+  <script src="/admin/checkin-guide.js?v=11.0-lab5" defer></script>
 </body>
 </html>

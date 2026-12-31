@@ -1,4 +1,5 @@
-const state = { token: sessionStorage.getItem('m306_admin_token') || '', bookings: [], visibleBookings: [] };
+sessionStorage.removeItem('m306_admin_token'); // rimuove il vecchio token leggibile da JavaScript
+const state = { authenticated: false, bookings: [], visibleBookings: [] };
 const $ = selector => document.querySelector(selector);
 const loginView = $('#login-view');
 const adminView = $('#admin-view');
@@ -12,7 +13,7 @@ function parseDate(iso) { return iso ? new Date(`${iso}T12:00:00`) : null; }
 function isoToday() { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`; }
 function date(iso) { return iso ? new Intl.DateTimeFormat('it-IT', { day:'2-digit', month:'short', year:'numeric' }).format(parseDate(iso)) : '—'; }
 function dateTime(value) { return value ? new Intl.DateTimeFormat('it-IT', { dateStyle:'medium', timeStyle:'short' }).format(new Date(value.replace(' ', 'T') + 'Z')) : '—'; }
-function code(booking) { return booking.id.split('-').slice(0, 2).join('-').toUpperCase(); }
+function code(booking) { const parts=booking.id.split('-'); return parts.slice(0, parts[1]==='MAN' ? 3 : 2).join('-').toUpperCase(); }
 function escapeHtml(value='') { return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;'); }
 function statusLabel(status) { return ({CONFIRMED:'Confermata',HOLD:'In attesa',CANCELLED:'Annullata'})[status] || status; }
 function sourceLabel(source){return ({ONLINE:'Online',DIRECT:'Diretta',BOOKING:'Booking',AIRBNB:'Airbnb',OTHER:'Altro',BLOCK:'Blocco'})[source]||source||'Online';}
@@ -24,23 +25,24 @@ function csvCell(value) { const text=String(value ?? ''); return `"${text.replac
 async function api(path, options={}) {
   const response = await fetch(path, {
     ...options,
-    headers: { 'Content-Type':'application/json', ...(state.token ? { Authorization:`Bearer ${state.token}` } : {}), ...(options.headers || {}) }
+    headers: { 'Content-Type':'application/json', ...(options.headers || {}) }
   });
   const data = await response.json().catch(() => ({}));
-  if (response.status === 401 && path !== '/api/admin/login') logout();
+  if (response.status === 401 && path !== '/api/admin/login') showLogin();
   if (!response.ok) throw new Error(data.error || 'Operazione non riuscita.');
   return data;
 }
 
-function showAdmin() { loginView.hidden = true; adminView.hidden = false; setTodayLabel(); loadBookings().then(loadPricing); }
-function logout() { state.token=''; sessionStorage.removeItem('m306_admin_token'); adminView.hidden=true; loginView.hidden=false; }
+function showAdmin(user) { state.authenticated=true; $('#admin-name').textContent=user?.name||''; loginView.hidden = true; adminView.hidden = false; setTodayLabel(); loadBookings().then(loadPricing); loadCheckins(); }
+function showLogin() { state.authenticated=false; state.bookings=[]; state.visibleBookings=[]; list.innerHTML=''; document.querySelectorAll('dialog[open]').forEach(item=>item.close()); clearCheckins(); adminView.hidden=true; loginView.hidden=false; }
+async function logout() { try { await api('/api/admin/session',{method:'DELETE'}); showLogin(); } catch(err) { if(state.authenticated) notify(`Uscita non riuscita: ${err.message}`); } }
 function notify(message) { const el=$('#notice'); el.textContent=message; el.hidden=false; setTimeout(()=>el.hidden=true,6000); }
 function setTodayLabel(){ $('#today-label').textContent=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date()); }
 
 $('#login-form').addEventListener('submit', async event => {
   event.preventDefault(); const error=$('#login-error'); error.textContent='';
   const button=event.submitter; button.disabled=true;
-  try { const data=await api('/api/admin/login',{method:'POST',body:JSON.stringify({password:$('#password').value})}); state.token=data.token; sessionStorage.setItem('m306_admin_token',data.token); $('#password').value=''; showAdmin(); }
+  try { const data=await api('/api/admin/login',{method:'POST',body:JSON.stringify({username:$('#username').value,password:$('#password').value})}); $('#password').value=''; showAdmin(data.user); }
   catch(err){ error.textContent=err.message; }
   finally{ button.disabled=false; }
 });
@@ -244,7 +246,7 @@ $('#status-filter').addEventListener('change',applyFilters);
 $('#period-filter').addEventListener('change',applyFilters);
 $('#export-csv').addEventListener('click',exportCsv);
 let timer; $('#search').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(applyFilters,250);});
-if(state.token) showAdmin();
+fetch('/api/admin/session').then(async response=>{ if(response.ok) showAdmin((await response.json()).user); }).catch(()=>{});
 
 // Release 1.1.1 — calendario prezzi e chiusure, allineato alla vista pubblica
 const pricingState={
@@ -263,7 +265,7 @@ function selectionIncludes(iso){
   return iso>=pricingState.selectionStart&&iso<=end;
 }
 async function loadPricing(){
-  if(!state.token)return;
+  if(!state.authenticated)return;
   const start=pricingIso(pricingState.cursor),end=pricingMonthEnd();
   const status=$('#pricing-status');if(status)status.textContent='Aggiornamento…';
   try{

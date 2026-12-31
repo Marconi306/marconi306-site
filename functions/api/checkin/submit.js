@@ -1,0 +1,38 @@
+import { missingSides, parseGuest, parseStay } from '../../../checkin-app/validate.js';
+import { currentRules, EDITABLE, loadEmail, loadGuests } from '../../_lib/checkin-data.js';
+import { listDocuments } from '../../_lib/checkin-documents.js';
+import { currentRegistration } from '../../_lib/checkin-session.js';
+import { notifyGuest, notifyOwner } from '../../_lib/checkin-notify.js';
+import { audit, json } from '../../_lib/security.js';
+
+export async function onRequestPost({ request, env, waitUntil }) {
+  const registration = await currentRegistration(request, env);
+  if (!registration) return json({ error: 'Sessione scaduta.', code: 'SESSION_EXPIRED' }, { status: 401 });
+  if (!EDITABLE.includes(registration.status)) return json({ error: 'Registrazione già inviata.', code: 'NOT_EDITABLE' }, { status: 409 });
+  const body = await request.json().catch(() => null) || {};
+  const id = registration.id;
+
+  // Il server ricontrolla tutto: la pagina non fa fede.
+  const email = await loadEmail(env, registration);
+  const stay = parseStay({ arrivalDate: registration.arrival_date, departureDate: registration.departure_date, guestsCount: registration.guests_count, email, privacySeen: Boolean(registration.privacy_seen_at) });
+  if (Object.keys(stay.errors).length) return json({ code: 'INCOMPLETE', step: 'stay' }, { status: 422 });
+  const guests = await loadGuests(env, id), documents = await listDocuments(env, id);
+  for (let position = 1; position <= registration.guests_count; position += 1) {
+    const guest = guests.find(item => item.position === position);
+    if (missingSides(guest?.docType, documents.filter(item => item.position === position).map(item => item.side)).length) return json({ code: 'INCOMPLETE', step: 'documents' }, { status: 422 });
+    if (!guest.data || Object.keys(parseGuest(guest.data).errors).length) return json({ code: 'INCOMPLETE', step: 'guests' }, { status: 422 });
+  }
+  const rules = await currentRules(env);
+  if (body.acceptRules !== true) return json({ code: 'INCOMPLETE', step: 'rules' }, { status: 422 });
+  if (Number(body.rulesVersion) !== rules.version) return json({ code: 'RULES_CHANGED', rules }, { status: 409 });
+
+  const again = registration.status === 'CHANGES_REQUESTED';
+  const updated = await env.DB.prepare(`UPDATE checkin_registrations SET status='SUBMITTED', rules_version=?2, rules_accepted_at=datetime('now'),
+    submitted_at=datetime('now'), review_message=NULL, updated_at=datetime('now') WHERE id=?1 AND status IN ('DRAFT','CHANGES_REQUESTED') RETURNING id`).bind(id, rules.version).first();
+  if (!updated) return json({ error: 'Registrazione già inviata.', code: 'NOT_EDITABLE' }, { status: 409 });
+  await audit(env, { actorType: 'GUEST', action: again ? 'CHECKIN_RESUBMITTED' : 'CHECKIN_SUBMITTED', targetType: 'REGISTRATION', targetId: id, details: { rulesVersion: rules.version } });
+
+  const origin = new URL(request.url).origin;
+  waitUntil(Promise.all([notifyGuest(env, registration, 'SUBMITTED', origin), notifyOwner(env, registration, again, origin)]));
+  return json({ success: true });
+}

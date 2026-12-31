@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=Inter:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet"/>
-<link href="style.css?v=10.9.1" rel="stylesheet"/>
+<link href="style.css?v=11.0-lab6" rel="stylesheet"/>
 <style>
 /* v10.9.7: esclusivamente regolamento e dotazioni esterne */
 #regolamento .rules-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
@@ -45,18 +45,17 @@
 /* v10.9.8: barra di navigazione con Regolamento */
 @media(min-width:1250px) and (max-width:1550px){
   .header{padding-left:24px;padding-right:24px;gap:12px}
-  .header .logo img{width:180px}
   .header .nav{gap:clamp(9px,.8vw,13px);font-size:.79rem}
   .header .nav .btn{padding:12px 13px}
 }
 @media(min-width:1001px) and (max-width:1249px){
-  .header{padding:16px 5vw;gap:18px}
+  .header{padding:9px 5vw;gap:18px}
   .topbar{display:none}
   .header .nav{display:none!important}
-  .header .logo img{width:160px;max-height:76px}
+  .header .logo img{height:118px}
   .header .language-switcher{margin-left:auto;margin-right:8px}
   .header .mobile-menu-toggle{display:inline-flex!important;position:relative;z-index:120!important;touch-action:manipulation}
-  #mobile-menu.mobile-menu{display:none!important;position:fixed;left:16px;right:16px;top:118px;z-index:115!important;background:rgba(255,253,249,.99);border:1px solid var(--line);border-radius:18px;padding:12px 18px 18px;box-shadow:0 22px 70px rgba(20,20,20,.18);max-height:calc(100vh - 136px);overflow:auto}
+  #mobile-menu.mobile-menu{display:none!important;position:fixed;left:16px;right:16px;top:146px;z-index:115!important;background:rgba(255,253,249,.99);border:1px solid var(--line);border-radius:18px;padding:12px 18px 18px;box-shadow:0 22px 70px rgba(20,20,20,.18);max-height:calc(100vh - 136px);overflow:auto}
   #mobile-menu.mobile-menu.is-open{display:block!important}
 }
 /* v10.9.9: schede navigabili verso Google Maps */
@@ -100,7 +99,7 @@
 <body>
 <div class="topbar"><span>📍 Quartu Sant'Elena, Sardegna</span><span><a href="https://wa.me/393278562974">WhatsApp</a>   •   <a href="mailto:viamarconi306@gmail.com">Email</a></span></div>
 <header class="header">
-<a class="logo" href="#"><img alt="Marconi306" src="assets/logo/marconi306-logo.png"/></a>
+<a class="logo" href="#"><img alt="Marconi306, Quartu Sant'Elena, camera privata" src="assets/logo/marconi306-logo-header.png" width="668" height="597"/></a>
 <nav class="nav"><a href="#camera">La Camera</a><a href="#servizi">Servizi</a><a href="#galleria">Gallery</a><a href="#regolamento">Regolamento</a><a href="#dintorni">Dintorni</a><a href="#locali">Quartu da gustare</a><a href="#spiagge">Spiagge</a><a href="#trasporti">Come muoversi</a><a href="#recensioni">Recensioni</a><a href="#contatti">Contatti</a><a class="btn sage" href="#prenota">Prenota ora</a></nav>
 <div aria-label="Seleziona lingua" class="language-switcher">
 <button aria-expanded="false" class="language-current" onclick="toggleLanguageMenu(event)" type="button"><span class="language-code">IT</span><span aria-hidden="true">⌄</span></button>
@@ -191,7 +190,7 @@
     <span>Totale soggiorno</span>
     <strong id="booking-total-value">€0</strong>
   </div>
-  <small id="booking-total-note" hidden>La tassa di soggiorno (€1 per persona per notte) non è inclusa nel totale e dovrà essere pagata in contanti al momento del check-in.</small>
+  <small id="booking-total-note" hidden>La tassa di soggiorno (€1 per persona per notte) non è inclusa nel totale e dovrà essere pagata in contanti in camera al momento del check-out.</small>
 </div>
 <button class="btn outline full calendar-reset" id="calendar-reset" type="button">Cancella le date</button>
 <button aria-disabled="true" class="btn sage full disabled" id="open-booking" type="button">Prenota e paga ora</button>
@@ -558,7 +557,7 @@
 <a class="whatsapp" href="https://wa.me/393278562974" target="_blank">WhatsApp</a>
 <div class="lightbox" onclick="closeLightbox()"><button class="lb-close" onclick="event.stopPropagation();closeLightbox()">×</button><button class="lb-prev" onclick="event.stopPropagation();stepLightbox(-1)">‹</button><img alt="" id="lb-img" src=""><button class="lb-next" onclick="event.stopPropagation();stepLightbox(1)">›</button></img></div>
 <script src="https://elfsightcdn.com/platform.js" async></script>
-<script src="script.js?v=10.9.4-pricing-d1"></script>
+<script src="script.js?v=11.0-lab2"></script>
 <script>
 (function(){
   function getParts(){

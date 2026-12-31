@@ -1,10 +1,12 @@
-import { unauthorized, verifyAdminToken } from '../../_lib/admin-auth.js';
+import { unauthorized, verifyAdmin } from '../../_lib/admin-auth.js';
+import { audit } from '../../_lib/security.js';
 import { sendCancellationEmails } from '../../_lib/email.js';
 
 const ALLOWED_REASONS = ['overlap', 'guest_request', 'property_issue'];
 
 export async function onRequestPost({ request, env }) {
-  if (!await verifyAdminToken(request, env.ADMIN_PASSWORD)) return unauthorized();
+  const admin = await verifyAdmin(request, env);
+  if (!admin) return unauthorized();
   if (!env.DB) return Response.json({ error: 'Database non configurato.' }, { status: 503 });
 
   try {
@@ -20,6 +22,8 @@ export async function onRequestPost({ request, env }) {
       env.DB.prepare('DELETE FROM booking_nights WHERE booking_id = ?1').bind(id),
       env.DB.prepare("UPDATE bookings SET status = 'CANCELLED', hold_expires_at = NULL WHERE id = ?1").bind(id)
     ]);
+
+    await audit(env, { actorId: admin.id, action: 'BOOKING_CANCELLED', targetType: 'BOOKING', targetId: id, details: { reason } });
 
     let emailResult = { configured: false, sent: 0, failed: 0 };
     if (sendEmail && booking.email) {

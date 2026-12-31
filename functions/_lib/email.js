@@ -1,4 +1,4 @@
-function escapeHtml(value = '') {
+export function escapeHtml(value = '') {
   return String(value)
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -7,17 +7,17 @@ function escapeHtml(value = '') {
     .replaceAll("'", '&#039;');
 }
 
-function formatItalianDate(iso) {
+export function formatItalianDate(iso) {
   const date = new Date(`${iso}T12:00:00Z`);
   return new Intl.DateTimeFormat('it-IT', {
     day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC'
   }).format(date);
 }
 
-async function sendResendEmail(env, payload, idempotencyKey) {
+export async function sendResendEmail(env, payload, idempotencyKey) {
   if (!env.RESEND_API_KEY || !env.BOOKING_EMAIL_FROM) return { skipped: true };
 
-  const response = await fetch('https://api.resend.com/emails', {
+  const response = await fetch(env.RESEND_API_URL || 'https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${env.RESEND_API_KEY}`,
@@ -51,7 +51,7 @@ export async function sendBookingEmails(env, booking, bookingCode) {
   const guestName = `${booking.first_name} ${booking.last_name}`.trim();
   const notes = booking.notes ? `<p><strong>Note:</strong> ${escapeHtml(booking.notes)}</p>` : '';
 
-  const guestText = `Prenotazione confermata – Marconi306\n\nGentile ${booking.first_name},\nCodice prenotazione: ${bookingCode}\nCheck-in: ${checkIn}\nCheck-out: ${checkOut}\nOspiti: ${booking.guests}\nTotale pagato: ${amount}\n\nLa tassa di soggiorno di €1 per persona per notte non è inclusa e sarà riscossa in contanti al check-in.\n\nMarconi306`;
+  const guestText = `Prenotazione confermata – Marconi306\n\nGentile ${booking.first_name},\nCodice prenotazione: ${bookingCode}\nCheck-in: ${checkIn}\nCheck-out: ${checkOut}\nOspiti: ${booking.guests}\nTotale pagato: ${amount}\n\nLa tassa di soggiorno di €1 per persona per notte non è inclusa e sarà riscossa in contanti in camera al check-out.\n\nMarconi306`;
 
   const ownerText = `Nuova prenotazione diretta\n\nCodice: ${bookingCode}\nOspite: ${guestName}\nEmail: ${booking.email}\nTelefono: ${booking.phone}\nCheck-in: ${checkIn}\nCheck-out: ${checkOut}\nNotti: ${booking.nights}\nOspiti: ${booking.guests}\nTotale: ${amount}\nCapture PayPal: ${booking.paypal_capture_id || ''}`;
 
@@ -64,7 +64,7 @@ export async function sendBookingEmails(env, booking, bookingCode) {
       <strong>Check-out:</strong> ${escapeHtml(checkOut)}<br>
       <strong>Ospiti:</strong> ${Number(booking.guests)}<br>
       <strong>Totale pagato:</strong> ${escapeHtml(amount)}</p>
-      <p>La tassa di soggiorno di €1 per persona per notte non è inclusa e sarà riscossa in contanti al check-in.</p>
+      <p>La tassa di soggiorno di €1 per persona per notte non è inclusa e sarà riscossa in contanti in camera al check-out.</p>
       <p>Per qualsiasi necessità puoi rispondere a questa email oppure contattarci su WhatsApp.</p>
       <p>A presto,<br><strong>Marconi306</strong></p>
     </div>`;

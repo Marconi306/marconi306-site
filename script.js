@@ -186,7 +186,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox();if(e
       discountBadge.hidden=true;
       totalBox.hidden=true;
       totalNote.hidden=true;
-      totalNote.textContent='La tassa di soggiorno (€1 per persona per notte) non è inclusa nel totale e dovrà essere pagata in contanti al momento del check-in.';
+      totalNote.textContent='La tassa di soggiorno (€1 per persona per notte) non è inclusa nel totale e dovrà essere pagata in contanti in camera al momento del check-out.';
       bookingButton.classList.add('disabled');
       bookingButton.setAttribute('aria-disabled','true');
       bookingButton.disabled = true;
@@ -293,7 +293,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox();if(e
     if(!arrival||!departure||stayTotal(arrival,departure)===null) return;
     const nights=nightsBetween(arrival,departure), pricing=stayPricing(arrival,departure);
     const discountLine=pricing.discount>0?`<div><span>Sconto ospite singolo (-10%)</span><strong>−${euro(pricing.discount)}</strong></div>`:'';
-    document.getElementById('booking-recap').innerHTML=`<div><span>Check-in</span><strong>${formatDate(arrival)}</strong></div><div><span>Check-out</span><strong>${formatDate(departure)}</strong></div><div><span>${nights} ${nights===1?'notte':'notti'}</span><strong>${euro(pricing.base)}</strong></div>${discountLine}<div><span>Totale soggiorno</span><strong>${euro(pricing.total)}</strong></div><small>La tassa di soggiorno (€1 per persona per notte) si paga in contanti al check-in.</small>`;
+    document.getElementById('booking-recap').innerHTML=`<div><span>Check-in</span><strong>${formatDate(arrival)}</strong></div><div><span>Check-out</span><strong>${formatDate(departure)}</strong></div><div><span>${nights} ${nights===1?'notte':'notti'}</span><strong>${euro(pricing.base)}</strong></div>${discountLine}<div><span>Totale soggiorno</span><strong>${euro(pricing.total)}</strong></div><small>La tassa di soggiorno (€1 per persona per notte) si paga in contanti in camera al check-out.</small>`;
     modal.hidden=false;
     document.body.classList.add('modal-open');
     preparePayPal();

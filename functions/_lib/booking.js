@@ -102,6 +102,12 @@ export function validateGuest(data) {
   return guest;
 }
 
+// Codice leggibile. Le prenotazioni manuali prima risultavano tutte "M306-MAN".
+export function bookingCode(id) {
+  const [, prefix, rest] = String(id).match(/^(M306-MAN|M306)-(.+)$/) || [null, '', String(id)];
+  return `${prefix ? prefix + '-' : ''}${rest.split('-')[0]}`.toUpperCase();
+}
+
 export function randomId(prefix = 'M306') {
   return `${prefix}-${crypto.randomUUID()}`;
 }
@@ -139,7 +145,7 @@ function parseIcalRanges(text) {
   return ranges;
 }
 
-async function fetchIcalRanges(url, label) {
+export async function fetchIcalRanges(url, label) {
   if (!url) throw new Error(`${label} non configurato.`);
   const response = await fetch(url, {
     headers: { 'User-Agent': 'Marconi306-Booking/1.1' },

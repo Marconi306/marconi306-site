@@ -1,7 +1,7 @@
 import { cleanExpiredHolds, eachNight, hasConflict, hasExternalConflict, nightsBetween, randomId, sqliteDateTime } from '../../_lib/booking.js';
-import { unauthorized, verifyAdminToken } from '../../_lib/admin-auth.js';
+import { unauthorized, verifyAdmin } from '../../_lib/admin-auth.js';
+import { audit } from '../../_lib/security.js';
 
-async function auth(request, env){ return await verifyAdminToken(request, env.ADMIN_PASSWORD); }
 async function ensureColumns(db){
   const info=await db.prepare('PRAGMA table_info(bookings)').all();
   const cols=new Set((info.results||[]).map(x=>x.name));
@@ -29,7 +29,7 @@ async function verifyAvailability(env,d,excludeId=''){
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!await auth(request,env)) return unauthorized();
+  if (!await verifyAdmin(request,env)) return unauthorized();
   if (!env.DB) return Response.json({ error: 'Database non configurato.' }, { status: 503 });
   await ensureColumns(env.DB); await cleanExpiredHolds(env.DB);
   const url = new URL(request.url); const status=String(url.searchParams.get('status')||'ALL').toUpperCase(); const search=String(url.searchParams.get('search')||'').trim().slice(0,120);
@@ -43,20 +43,20 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({request,env}){
-  if(!await auth(request,env)) return unauthorized(); if(!env.DB)return Response.json({error:'Database non configurato.'},{status:503});
+  const admin=await verifyAdmin(request,env); if(!admin) return unauthorized(); if(!env.DB)return Response.json({error:'Database non configurato.'},{status:503});
   try{ await ensureColumns(env.DB); const d=manualData(await request.json()); await verifyAvailability(env,d); const id=randomId('M306-MAN'); const now=sqliteDateTime(); const nights=eachNight(d.start,d.end);
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO bookings (id,status,start_date,end_date,nights,guests,amount_cents,currency,first_name,last_name,email,phone,notes,hold_expires_at,confirmed_at,source,payment_status) VALUES (?1,'CONFIRMED',?2,?3,?4,?5,?6,'EUR',?7,?8,?9,?10,?11,NULL,?12,?13,?14)`).bind(id,d.start,d.end,d.nights,d.guests,d.amountCents,d.firstName,d.lastName,d.email,d.phone,d.notes,now,d.source,d.paymentStatus),
       ...nights.map(day=>env.DB.prepare('INSERT INTO booking_nights (stay_date,booking_id) VALUES (?1,?2)').bind(day,id))
-    ]); return Response.json({ok:true,id,message:'Prenotazione manuale creata e date bloccate.'});
+    ]); await audit(env,{actorId:admin.id,action:'BOOKING_CREATED',targetType:'BOOKING',targetId:id}); return Response.json({ok:true,id,message:'Prenotazione manuale creata e date bloccate.'});
   }catch(error){console.error(error);return Response.json({error:error.message||'Creazione non riuscita.'},{status:400});}
 }
 
 export async function onRequestPatch({request,env}){
-  if(!await auth(request,env)) return unauthorized(); if(!env.DB)return Response.json({error:'Database non configurato.'},{status:503});
+  const admin=await verifyAdmin(request,env); if(!admin) return unauthorized(); if(!env.DB)return Response.json({error:'Database non configurato.'},{status:503});
   try{await ensureColumns(env.DB);const body=await request.json();const id=String(body.id||'');const current=await env.DB.prepare('SELECT * FROM bookings WHERE id=?1').bind(id).first();if(!current)throw new Error('Prenotazione non trovata.');if(current.status==='CANCELLED')throw new Error('Una prenotazione annullata non può essere modificata.');if(!String(current.source||'').startsWith('MAN') && !String(current.id).startsWith('M306-MAN')) throw new Error('Puoi modificare dalla dashboard solo le prenotazioni create manualmente.');
     const d=manualData(body);await verifyAvailability(env,d,id);const nights=eachNight(d.start,d.end);
     await env.DB.batch([env.DB.prepare('DELETE FROM booking_nights WHERE booking_id=?1').bind(id),env.DB.prepare(`UPDATE bookings SET start_date=?1,end_date=?2,nights=?3,guests=?4,amount_cents=?5,first_name=?6,last_name=?7,email=?8,phone=?9,notes=?10,source=?11,payment_status=?12 WHERE id=?13`).bind(d.start,d.end,d.nights,d.guests,d.amountCents,d.firstName,d.lastName,d.email,d.phone,d.notes,d.source,d.paymentStatus,id),...nights.map(day=>env.DB.prepare('INSERT INTO booking_nights (stay_date,booking_id) VALUES (?1,?2)').bind(day,id))]);
-    return Response.json({ok:true,message:'Prenotazione aggiornata.'});
+    await audit(env,{actorId:admin.id,action:'BOOKING_UPDATED',targetType:'BOOKING',targetId:id}); return Response.json({ok:true,message:'Prenotazione aggiornata.'});
   }catch(error){console.error(error);return Response.json({error:error.message||'Modifica non riuscita.'},{status:400});}
 }
