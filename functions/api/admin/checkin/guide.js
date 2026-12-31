@@ -5,6 +5,12 @@ import { audit, json } from '../../../_lib/security.js';
 
 const fail = (error, status = 422) => json({ error }, { status });
 const text = (value, max) => String(value ?? '').replace(/\r/g, '').trim().slice(0, max);
+// Posizione (percentuali) e ingrandimento della foto; se sono quelli normali non si salva nulla.
+function cropOf(raw) {
+  const number = (value, min, max, normal) => Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value * 100) / 100)) : normal;
+  const crop = { x: number(raw?.x, 0, 100, 50), y: number(raw?.y, 0, 100, 50), zoom: number(raw?.zoom, 1, 3, 1) };
+  return crop.x === 50 && crop.y === 50 && crop.zoom === 1 ? null : crop;
+}
 const KINDS = ['ARRIVAL', 'ACCESS', 'GUIDE'];
 
 export async function onRequestGet({ request, env }) {
@@ -34,17 +40,20 @@ export async function onRequestPost({ request, env }) {
       if (item.visible && (!item.textIt || !item.textEn)) return fail(`Completa il testo di «${item.titleIt}» in italiano e in inglese, oppure nascondi la voce.`);
       if (item.photo && !/^[\w-]+\.(jpe?g|png|webp)$/i.test(item.photo)) return fail('Foto non valida.');
       if (item.link && !(item.link.startsWith('https://') && URL.canParse(item.link))) return fail(`Il link di «${item.titleIt}» deve iniziare con https://`);
+      const crop = item.photo && cropOf(entry.crop);
+      if (crop) item.crop = crop;
       section.items.push(item);
     }
     sections.push(section);
   }
 
+  const before = await readSetting(env, 'guide');
   // Se nel frattempo qualcun altro ha salvato, non si sovrascrive.
   const base = Number(guide.revision), saved = await env.DB.prepare("UPDATE checkin_settings SET value=?1, updated_by=?2, updated_at=datetime('now') WHERE key='guide' AND json_extract(value,'$.revision')=?3 RETURNING key")
     .bind(JSON.stringify({ revision: base + 1, contacts, sections }), admin.id, base).first();
   if (!saved) return fail('La guida è stata aggiornata da un’altra persona. Riapri la finestra.', 409);
   await audit(env, { actorId: admin.id, action: 'GUIDE_UPDATED', targetType: 'SETTINGS' });
   // La guida è già salvata: un problema nella pulizia non deve sembrare un errore.
-  if (env.DOCS) try { await removeUnusedPhotos(env, sections); } catch (error) { console.error('Guide photo cleanup error', error?.message); }
+  if (env.DOCS) try { await removeUnusedPhotos(env, sections, before.sections); } catch (error) { console.error('Guide photo cleanup error', error?.message); }
   return json({ success: true });
 }

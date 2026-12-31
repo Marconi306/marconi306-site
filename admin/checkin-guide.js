@@ -100,33 +100,61 @@ async function preparePhoto(file) {
   if (!blob) throw new Error('Questa foto non si apre: prova con un file JPG o PNG.');
   return blob;
 }
-function moveTools(box, removeQuestion) {
+// Riquadro 4:3 uguale a quello dell'ospite: la foto si trascina e si ingrandisce, il file originale non cambia.
+const NO_CROP = { x: 50, y: 50, zoom: 1 };
+function photoFrame(crop) {
+  const frame = el('div', 'guide-frame'), image = el('img', 'guide-photo'), zoom = inputField('zoom', '', { type: 'range', min: '1', max: '3', step: '0.05' });
+  const state = { ...NO_CROP, ...crop }, clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  frame.tabIndex = 0; frame.setAttribute('role', 'group'); frame.setAttribute('aria-label', 'Foto: spostala trascinando o con le frecce della tastiera'); image.alt = ''; image.draggable = false; frame.append(image);
+  const draw = () => { image.style.objectPosition = image.style.transformOrigin = `${state.x}% ${state.y}%`; image.style.transform = `scale(${state.zoom})`; zoom.value = state.zoom; };
+  const set = values => { Object.assign(state, values); draw(); };
+  // Quanto la foto sporge dal riquadro, cioè di quanto si può spostare.
+  const spare = () => { const { clientWidth: w, clientHeight: h } = frame, fit = Math.max(w / image.naturalWidth, h / image.naturalHeight) * state.zoom; return { x: image.naturalWidth * fit - w, y: image.naturalHeight * fit - h }; };
+  const move = (dx, dy) => {
+    if (!image.naturalWidth) return;
+    let room = spare();
+    if (room.x < 4 && room.y < 4) { state.zoom = 1.3; room = spare(); } // una foto che riempie esatta il riquadro non si potrebbe spostare
+    set({ x: room.x < 1 ? state.x : Math.round(clamp(state.x - dx / room.x * 100, 0, 100) * 10) / 10, y: room.y < 1 ? state.y : Math.round(clamp(state.y - dy / room.y * 100, 0, 100) * 10) / 10 });
+  };
+  let last = null;
+  frame.addEventListener('pointerdown', event => { if (event.button) return; last = [event.clientX, event.clientY]; frame.setPointerCapture(event.pointerId); });
+  frame.addEventListener('pointermove', event => { if (!last) return; const dx = event.clientX - last[0], dy = event.clientY - last[1]; if (!dx && !dy) return; last = [event.clientX, event.clientY]; move(dx, dy); });
+  for (const name of ['pointerup', 'pointercancel']) frame.addEventListener(name, () => { last = null; });
+  frame.addEventListener('keydown', event => { const step = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[event.key]; if (step) { event.preventDefault(); move(...step); } });
+  zoom.addEventListener('input', () => set({ zoom: Number(zoom.value) }));
+  draw();
+  return { frame, image, zoom, state, reset: () => set(NO_CROP) };
+}
+function moveTools(box, removeLabel, removeQuestion) {
   const tools = el('div', 'doc-tools');
-  tools.append(softButton('Su', () => box.previousElementSibling?.before(box)), softButton('Giù', () => box.nextElementSibling?.after(box)), softButton('Togli', () => { if (confirm(removeQuestion)) box.remove(); }));
+  tools.append(softButton('Su', () => box.previousElementSibling?.before(box)), softButton('Giù', () => box.nextElementSibling?.after(box)), softButton(removeLabel, () => { if (confirm(removeQuestion)) box.remove(); }));
   return tools;
 }
 function guideItem(item = { visible: true }) {
   const box = el('details', 'checkin-fold guide-item'), title = el('summary'), grid = el('div', 'guide-fields'), shown = inputField('visible', '', { type: 'checkbox', checked: item.visible === true }), row = el('label', 'check-row');
   const fields = ['titleIt', 'titleEn', 'textIt', 'textEn', 'link'].map(name => inputField(name, item[name] || '', name.startsWith('text') ? { rows: 3, maxLength: 2000 } : { maxLength: name === 'link' ? 500 : 120 }));
-  const photo = el('select'), image = el('img', 'guide-photo'); photo.name = 'photo'; photo.append(new Option('Nessuna foto', ''), ...GUIDE_PHOTOS.map(([file, label]) => new Option(label, file)));
+  const photo = el('select'), view = photoFrame(item.crop); photo.name = 'photo'; photo.append(new Option('Nessuna foto', ''), ...GUIDE_PHOTOS.map(([file, label]) => new Option(label, file)));
   if (item.photo && !GUIDE_PHOTOS.some(([file]) => file === item.photo)) photo.append(new Option(item.photo.startsWith('foto-') ? 'Foto caricata' : item.photo, item.photo));
   photo.value = item.photo || '';
-  const update = () => { title.textContent = `${fields[0].value || 'Nuova voce'}${shown.checked ? '' : ' · nascosta'}`; image.hidden = !photo.value; if (photo.value) image.src = photoUrl(photo.value); };
-  image.alt = ''; [fields[0], shown, photo].forEach(field => field.addEventListener('input', update)); update();
+  const update = () => { title.textContent = `${fields[0].value || 'Nuova voce'}${shown.checked ? '' : ' · nascosta'}`; adjust.hidden = !photo.value; remove.hidden = !photo.value; const source = photo.value && photoUrl(photo.value); if (source && view.image.getAttribute('src') !== source) view.image.src = source; };
+  const adjust = el('div', 'guide-adjust'), remove = softButton('Togli la foto', () => { photo.value = ''; view.reset(); update(); note.textContent = 'Foto tolta: premi «Salva la guida» in fondo.'; });
+  adjust.append(view.frame, el('small', 'photo-note', 'Trascina la foto per centrarla.'), labelled('Ingrandisci', view.zoom), softButton('Rimetti al centro', view.reset));
+  box.photoCrop = view.state;
+  photo.addEventListener('input', view.reset); [fields[0], shown, photo].forEach(field => field.addEventListener('input', update)); update();
   const pick = el('input'), choose = el('label', 'secondary compact file-button', 'Carica una foto'), note = el('small', 'photo-note'), picture = el('div', 'guide-picture');
-  pick.type = 'file'; pick.accept = 'image/jpeg,image/png,image/webp'; choose.append(pick); note.setAttribute('role', 'status'); picture.append(image, choose, note);
+  pick.type = 'file'; pick.accept = 'image/jpeg,image/png,image/webp'; choose.append(pick); note.setAttribute('role', 'status'); const photoTools = el('div', 'doc-tools'); photoTools.append(choose, remove); picture.append(adjust, photoTools, note);
   pick.addEventListener('change', async () => {
     const file = pick.files[0]; if (!file) return;
     const save = box.closest('form')?.querySelector('[type="submit"]');
     pick.disabled = true; if (save) save.disabled = true; note.textContent = 'Caricamento…';
     try {
       const { photo: name } = await api(`${CHECKIN_API}photo`, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: await preparePhoto(file) });
-      photo.append(new Option('Foto caricata', name)); photo.value = name; update(); note.textContent = 'Foto pronta: premi «Salva la guida» in fondo.';
+      photo.append(new Option('Foto caricata', name)); photo.value = name; view.reset(); update(); note.textContent = 'Foto pronta: premi «Salva la guida» in fondo.';
     } catch (error) { note.textContent = error.message; }
     pick.disabled = false; pick.value = ''; if (save) save.disabled = false;
   });
   row.append(shown, el('span', '', 'Visibile agli ospiti'));
-  grid.append(labelled('Titolo in italiano', fields[0]), labelled('Titolo in inglese', fields[1]), labelled('Testo in italiano', fields[2]), labelled('Testo in inglese', fields[3]), labelled('Foto', photo), labelled('Link (facoltativo)', fields[4]), picture, row, moveTools(box, 'Togliere questa voce?'));
+  grid.append(labelled('Titolo in italiano', fields[0]), labelled('Titolo in inglese', fields[1]), labelled('Testo in italiano', fields[2]), labelled('Testo in inglese', fields[3]), labelled('Foto', photo), labelled('Link (facoltativo)', fields[4]), picture, row, moveTools(box, 'Elimina la voce', 'Eliminare questa voce, con testi e foto?'));
   box.append(title, grid); return box;
 }
 function guideSection(section = { kind: 'GUIDE', items: [] }) {
@@ -135,7 +163,7 @@ function guideSection(section = { kind: 'GUIDE', items: [] }) {
   const update = () => { title.textContent = `${titleIt.value || 'Nuova sezione'}${section.kind === 'ACCESS' ? ' · riservata' : ''}`; };
   titleIt.addEventListener('input', update); update();
   pair.append(labelled('Titolo in italiano', titleIt), labelled('Titolo in inglese', titleEn)); items.append(...section.items.map(guideItem));
-  const tools = moveTools(box, 'Togliere questa sezione e tutte le sue voci?'); tools.prepend(softButton('Aggiungi una voce', () => { const item = guideItem(); item.open = true; items.append(item); item.querySelector('input').focus(); }));
+  const tools = moveTools(box, 'Elimina la sezione', 'Eliminare questa sezione e tutte le sue voci?'); tools.prepend(softButton('Aggiungi una voce', () => { const item = guideItem(); item.open = true; items.append(item); item.querySelector('input').focus(); }));
   box.append(title, ...[section.kind === 'ACCESS' && el('p', 'muted', 'Visibile solo quando l’accesso è aperto, insieme al codice e al video.')].filter(Boolean), pair, items, tools); return box;
 }
 async function openGuide() {
@@ -151,7 +179,7 @@ async function openGuide() {
     const value = (box, name) => box.querySelector(`[name="${name}"]`).value;
     const result = {
       revision: guide.revision, contacts: [...contacts.children].map(row => ({ name: value(row, 'contactName'), phone: value(row, 'contactPhone') })),
-      sections: [...sections.children].map(box => ({ kind: box.dataset.kind, titleIt: value(box, 'sectionIt'), titleEn: value(box, 'sectionEn'), items: [...box.querySelector('.guide-items').children].map(item => ({ ...Object.fromEntries(['titleIt', 'titleEn', 'textIt', 'textEn', 'photo', 'link'].map(name => [name, value(item, name)])), visible: item.querySelector('[name="visible"]').checked })) }))
+      sections: [...sections.children].map(box => ({ kind: box.dataset.kind, titleIt: value(box, 'sectionIt'), titleEn: value(box, 'sectionEn'), items: [...box.querySelector('.guide-items').children].map(item => ({ ...Object.fromEntries(['titleIt', 'titleEn', 'textIt', 'textEn', 'photo', 'link'].map(name => [name, value(item, name)])), crop: { ...item.photoCrop }, visible: item.querySelector('[name="visible"]').checked })) }))
     };
     if (await working(save, () => api(`${CHECKIN_API}guide`, { method: 'POST', body: JSON.stringify({ guide: result }) }))) { checkinDialog.close(); checkinNotice('Guida salvata: gli ospiti vedono già la nuova versione.'); }
   });

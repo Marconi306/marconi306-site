@@ -18,13 +18,13 @@ export async function photoResponse(env, name) {
   } });
 }
 
-// Elimina le foto non più usate. Quelle caricate da meno di un giorno restano: qualcuno potrebbe non aver ancora salvato.
-export async function removeUnusedPhotos(env, sections) {
-  const used = new Set(sections.flatMap(section => section.items).map(item => PREFIX + item.photo)), limit = Date.now() - 86400000, unused = [];
+// Elimina subito le foto tolte dalla guida. Quelle caricate da meno di un giorno e mai salvate restano: qualcuno potrebbe averle ancora aperte.
+export async function removeUnusedPhotos(env, sections, before = []) {
+  const keys = list => new Set(list.flatMap(section => section.items).map(item => PREFIX + item.photo)), used = keys(sections), removed = keys(before), limit = Date.now() - 86400000, unused = [];
   let cursor;
   do {
     const page = await env.DOCS.list({ prefix: PREFIX, cursor });
-    unused.push(...page.objects.filter(item => !used.has(item.key) && +new Date(item.uploaded || 0) < limit).map(item => item.key));
+    unused.push(...page.objects.filter(item => !used.has(item.key) && (removed.has(item.key) || +new Date(item.uploaded || 0) < limit)).map(item => item.key));
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
   if (unused.length) await env.DOCS.delete(unused);

@@ -10,8 +10,14 @@ export function stayPage({ state, t, api, card, sessionTools, handleError }) {
   const whatsapp = (person, message = '') => `https://wa.me/${person.phone.replace(/\D/g, '')}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
   const contacts = (message, primary) => h('div', { class: 'contacts' }, access.contacts.map(person => h('a', { class: `btn ${primary ? 'primary' : 'ghost'}`, href: whatsapp(person, message), target: '_blank', rel: 'noopener' }, t('stay.write', { name: person.name }))));
 
+  // Posizione e ingrandimento scelti dai proprietari nella dashboard.
+  const picture = item => {
+    const image = h('img', { src: item.photo.startsWith('foto-') ? `/api/checkin/photo?name=${item.photo}` : `/assets/img/${item.photo}`, alt: text(item, 'title'), loading: 'lazy' });
+    if (item.crop) { image.style.objectPosition = image.style.transformOrigin = `${item.crop.x}% ${item.crop.y}%`; image.style.transform = `scale(${item.crop.zoom})`; }
+    return h('div', { class: 'photo' }, image);
+  };
   const entry = item => h('article', { class: 'entry' },
-    item.photo && h('img', { src: item.photo.startsWith('foto-') ? `/api/checkin/photo?name=${item.photo}` : `/assets/img/${item.photo}`, alt: text(item, 'title'), loading: 'lazy' }),
+    item.photo && picture(item),
     h('div', {}, h('h3', {}, text(item, 'title')), h('p', {}, text(item, 'text')), item.link && h('a', { class: 'link', href: item.link, target: '_blank', rel: 'noopener' }, item.link.includes('google.com/maps') ? t('stay.map') : t('stay.open'))));
 
   /* ---------- accesso ---------- */
