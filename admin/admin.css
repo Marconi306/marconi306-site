@@ -98,6 +98,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visibl
 .guide-item{background:#fff}
 .guide-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding-bottom:14px;align-items:start}.guide-fields .doc-tools{grid-column:1/-1;margin-top:10px}
 .guide-photo{width:100%;max-width:220px;aspect-ratio:4/3;object-fit:cover;border-radius:9px}.guide-photo[hidden]{display:none}
+.guide-picture{display:grid;gap:10px;justify-items:start}.guide-picture{min-width:0}.guide-form label.file-button{display:inline-flex;margin:0;max-width:100%;box-sizing:border-box;white-space:normal;text-align:center}.photo-note{color:#4e5f56;line-height:1.4}
 .contact-row{display:grid;grid-template-columns:1fr 1fr auto;gap:0 12px;align-items:end}.contact-row button{margin-bottom:14px}
 @media(max-width:700px){.field-pair,.access-window,.guide-fields{grid-template-columns:1fr}.contact-row{grid-template-columns:1fr 1fr}.contact-row button{grid-column:1/-1}}
 #login-view h1{font-size:clamp(2rem,9vw,2.9rem)}

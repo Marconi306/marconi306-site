@@ -11,7 +11,7 @@ export function stayPage({ state, t, api, card, sessionTools, handleError }) {
   const contacts = (message, primary) => h('div', { class: 'contacts' }, access.contacts.map(person => h('a', { class: `btn ${primary ? 'primary' : 'ghost'}`, href: whatsapp(person, message), target: '_blank', rel: 'noopener' }, t('stay.write', { name: person.name }))));
 
   const entry = item => h('article', { class: 'entry' },
-    item.photo && h('img', { src: `/assets/img/${item.photo}`, alt: text(item, 'title'), loading: 'lazy' }),
+    item.photo && h('img', { src: item.photo.startsWith('foto-') ? `/api/checkin/photo?name=${item.photo}` : `/assets/img/${item.photo}`, alt: text(item, 'title'), loading: 'lazy' }),
     h('div', {}, h('h3', {}, text(item, 'title')), h('p', {}, text(item, 'text')), item.link && h('a', { class: 'link', href: item.link, target: '_blank', rel: 'noopener' }, item.link.includes('google.com/maps') ? t('stay.map') : t('stay.open'))));
 
   /* ---------- accesso ---------- */

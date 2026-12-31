@@ -1,5 +1,6 @@
 import { unauthorized, verifyAdmin } from '../../../_lib/admin-auth.js';
 import { readSetting } from '../../../_lib/checkin-access.js';
+import { removeUnusedPhotos } from '../../../_lib/checkin-photos.js';
 import { audit, json } from '../../../_lib/security.js';
 
 const fail = (error, status = 422) => json({ error }, { status });
@@ -43,5 +44,7 @@ export async function onRequestPost({ request, env }) {
     .bind(JSON.stringify({ revision: base + 1, contacts, sections }), admin.id, base).first();
   if (!saved) return fail('La guida è stata aggiornata da un’altra persona. Riapri la finestra.', 409);
   await audit(env, { actorId: admin.id, action: 'GUIDE_UPDATED', targetType: 'SETTINGS' });
+  // La guida è già salvata: un problema nella pulizia non deve sembrare un errore.
+  if (env.DOCS) try { await removeUnusedPhotos(env, sections); } catch (error) { console.error('Guide photo cleanup error', error?.message); }
   return json({ success: true });
 }

@@ -88,6 +88,18 @@ async function openAccess() {
 }
 
 /* ---------- guida ---------- */
+const photoUrl = name => name.startsWith('foto-') ? `${CHECKIN_API}photo?name=${name}` : `/assets/img/${name}`;
+// Rimpicciolisce la foto e la riscrive in JPEG: così spariscono anche posizione e altri dati nascosti nel file.
+async function preparePhoto(file) {
+  let bitmap;
+  try { bitmap = await createImageBitmap(file); } catch { throw new Error('Questa foto non si apre: prova con un file JPG o PNG.'); }
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height)), canvas = el('canvas');
+  canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+  const ink = canvas.getContext('2d'); ink.fillStyle = '#fff'; ink.fillRect(0, 0, canvas.width, canvas.height); ink.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .85));
+  if (!blob) throw new Error('Questa foto non si apre: prova con un file JPG o PNG.');
+  return blob;
+}
 function moveTools(box, removeQuestion) {
   const tools = el('div', 'doc-tools');
   tools.append(softButton('Su', () => box.previousElementSibling?.before(box)), softButton('Giù', () => box.nextElementSibling?.after(box)), softButton('Togli', () => { if (confirm(removeQuestion)) box.remove(); }));
@@ -97,12 +109,24 @@ function guideItem(item = { visible: true }) {
   const box = el('details', 'checkin-fold guide-item'), title = el('summary'), grid = el('div', 'guide-fields'), shown = inputField('visible', '', { type: 'checkbox', checked: item.visible === true }), row = el('label', 'check-row');
   const fields = ['titleIt', 'titleEn', 'textIt', 'textEn', 'link'].map(name => inputField(name, item[name] || '', name.startsWith('text') ? { rows: 3, maxLength: 2000 } : { maxLength: name === 'link' ? 500 : 120 }));
   const photo = el('select'), image = el('img', 'guide-photo'); photo.name = 'photo'; photo.append(new Option('Nessuna foto', ''), ...GUIDE_PHOTOS.map(([file, label]) => new Option(label, file)));
-  if (item.photo && !GUIDE_PHOTOS.some(([file]) => file === item.photo)) photo.append(new Option(item.photo, item.photo));
+  if (item.photo && !GUIDE_PHOTOS.some(([file]) => file === item.photo)) photo.append(new Option(item.photo.startsWith('foto-') ? 'Foto caricata' : item.photo, item.photo));
   photo.value = item.photo || '';
-  const update = () => { title.textContent = `${fields[0].value || 'Nuova voce'}${shown.checked ? '' : ' · nascosta'}`; image.hidden = !photo.value; if (photo.value) image.src = `/assets/img/${photo.value}`; };
+  const update = () => { title.textContent = `${fields[0].value || 'Nuova voce'}${shown.checked ? '' : ' · nascosta'}`; image.hidden = !photo.value; if (photo.value) image.src = photoUrl(photo.value); };
   image.alt = ''; [fields[0], shown, photo].forEach(field => field.addEventListener('input', update)); update();
+  const pick = el('input'), choose = el('label', 'secondary compact file-button', 'Carica una foto'), note = el('small', 'photo-note'), picture = el('div', 'guide-picture');
+  pick.type = 'file'; pick.accept = 'image/jpeg,image/png,image/webp'; choose.append(pick); note.setAttribute('role', 'status'); picture.append(image, choose, note);
+  pick.addEventListener('change', async () => {
+    const file = pick.files[0]; if (!file) return;
+    const save = box.closest('form')?.querySelector('[type="submit"]');
+    pick.disabled = true; if (save) save.disabled = true; note.textContent = 'Caricamento…';
+    try {
+      const { photo: name } = await api(`${CHECKIN_API}photo`, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: await preparePhoto(file) });
+      photo.append(new Option('Foto caricata', name)); photo.value = name; update(); note.textContent = 'Foto pronta: premi «Salva la guida» in fondo.';
+    } catch (error) { note.textContent = error.message; }
+    pick.disabled = false; pick.value = ''; if (save) save.disabled = false;
+  });
   row.append(shown, el('span', '', 'Visibile agli ospiti'));
-  grid.append(labelled('Titolo in italiano', fields[0]), labelled('Titolo in inglese', fields[1]), labelled('Testo in italiano', fields[2]), labelled('Testo in inglese', fields[3]), labelled('Foto', photo), labelled('Link (facoltativo)', fields[4]), image, row, moveTools(box, 'Togliere questa voce?'));
+  grid.append(labelled('Titolo in italiano', fields[0]), labelled('Titolo in inglese', fields[1]), labelled('Testo in italiano', fields[2]), labelled('Testo in inglese', fields[3]), labelled('Foto', photo), labelled('Link (facoltativo)', fields[4]), picture, row, moveTools(box, 'Togliere questa voce?'));
   box.append(title, grid); return box;
 }
 function guideSection(section = { kind: 'GUIDE', items: [] }) {
