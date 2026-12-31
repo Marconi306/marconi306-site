@@ -1,6 +1,7 @@
 import { documentsStep, forgetDocuments } from './documents-step.js';
 import { h } from './dom.js';
 import { texts } from './i18n.js';
+import { icon, ruleIcon } from './icons.js';
 import { stayPage } from './stay.js';
 import { COUNTRIES, missingSides, parseGuest, parseStay, shiftDate, todayInRome } from './validate.js';
 
@@ -132,7 +133,7 @@ function sessionTools() {
 function welcome() {
   const email = h('input', { type: 'email', autocomplete: 'email', inputMode: 'email', maxLength: 160 });
   return [card(t('welcomeTitle'), t('welcomeText'),
-    h('ul', { class: 'needs' }, [1, 2, 3].map(n => h('li', {}, t(`need${n}`)))),
+    h('ul', { class: 'needs' }, ['calendar', 'card', 'chat'].map((name, i) => h('li', {}, icon(name, 'small'), t(`need${i + 1}`)))),
     h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn primary', onclick: event => busy(event.currentTarget, t('loading'), async () => {
       await api('session', 'POST', { locale: state.locale }); await reload(); go('stay');
     }) }, t('start')))),
@@ -149,14 +150,17 @@ function welcome() {
 
 function stayStep(errors = {}, draft) {
   const r = state.registration;
-  const d = state.drafts.stay = draft || state.drafts.stay || { arrivalDate: r.arrivalDate || '', departureDate: r.departureDate || '', guestsCount: r.guestsCount || '', email: r.email || '', privacySeen: Boolean(r.privacySeen) };
+  const d = state.drafts.stay = draft || state.drafts.stay || { arrivalDate: r.arrivalDate || '', departureDate: r.departureDate || '', guestsCount: r.guestsCount || '', email: r.email || '', phone: r.phone || '', contactBy: r.contactBy || 'WHATSAPP', privacySeen: Boolean(r.privacySeen) };
   const today = todayInRome();
   const departure = h('input', { type: 'date', value: d.departureDate, min: d.arrivalDate ? shiftDate(d.arrivalDate, 1) : today, oninput: e => { d.departureDate = e.target.value; } });
   const arrival = h('input', { type: 'date', value: d.arrivalDate, min: shiftDate(today, -1), oninput: e => { d.arrivalDate = e.target.value; if (e.target.value) departure.min = shiftDate(e.target.value, 1); } });
+  const phone = field('phone', t('phone'), h('input', { type: 'tel', autocomplete: 'tel', inputMode: 'tel', maxLength: 24, value: d.phone, placeholder: '+39 …', oninput: e => { d.phone = e.target.value; } }), { hint: t('phoneHint'), error: errors.phone });
+  phone.hidden = d.contactBy === 'EMAIL';
   return card(t('steps.stay'), t('stayText'),
     h('div', { class: 'grid' }, field('arrivalDate', t('arrival'), arrival, { error: errors.arrivalDate }), field('departureDate', t('departure'), departure, { error: errors.departureDate })),
     choices('guestsCount', [[1, t('one')], [2, t('two')]], d.guestsCount, value => { d.guestsCount = value; }, { label: t('guestsCount'), error: errors.guestsCount }),
     field('email', t('email'), h('input', { type: 'email', autocomplete: 'email', inputMode: 'email', maxLength: 160, value: d.email, oninput: e => { d.email = e.target.value; } }), { hint: t('emailHint'), error: errors.email }),
+    choices('contactBy', ['WHATSAPP', 'SMS', 'EMAIL'].map(value => [value, t(`channel.${value}`)]), d.contactBy, value => { d.contactBy = value; phone.hidden = value === 'EMAIL'; }, { label: t('contactBy') }), phone,
     check('privacySeen', d.privacySeen, value => { d.privacySeen = value; }, [t('privacyLabel'), h('a', { href: `/privacy-check-in${state.locale === 'en' ? '#en' : ''}`, target: '_blank', rel: 'noopener' }, t('privacyLink'))], errors.privacySeen),
     actions(t('save'), button => {
       const parsed = parseStay(d);
@@ -213,7 +217,7 @@ function guestsStep(errors = {}, drafts) {
 function rulesStep(error) {
   const suffix = state.locale === 'en' ? 'En' : 'It';
   return card(t('steps.rules'), t('rulesText'),
-    h('div', { class: 'rules' }, state.rules.sections.map(section => h('article', {}, h('h2', {}, section[`title${suffix}`]), h('p', {}, section[`text${suffix}`])))),
+    h('div', { class: 'rules' }, state.rules.sections.map(section => h('article', {}, icon(ruleIcon(section.titleIt)), h('div', {}, h('h2', {}, section[`title${suffix}`]), h('p', {}, section[`text${suffix}`]))))),
     h('p', { class: 'version' }, t('rulesVersion', { v: state.rules.version })),
     check('rules', state.accepted, value => { state.accepted = value; if (value && error) showStep(rulesStep(), false); }, t('rulesAccept'), error),
     actions(t('next'), () => state.accepted ? nextStep() : showStep(rulesStep('RULES_REQUIRED'))), sessionTools());
@@ -229,7 +233,7 @@ function reviewStep() {
   const block = (step, title, rows) => h('div', { class: 'summary' }, h('div', { class: 'summary-head' }, h('h2', {}, title), h('button', { type: 'button', class: 'link', 'aria-label': `${t('edit')}: ${title}`, onclick: () => go(step) }, t('edit'))),
     h('dl', {}, rows.map(([label, value]) => h('div', {}, h('dt', {}, label), h('dd', {}, value)))));
   return card(t('steps.review'), t('reviewText'),
-    block('stay', t('steps.stay'), [[t('arrival'), showDate(r.arrivalDate)], [t('departure'), `${showDate(r.departureDate)} · ${nights === 1 ? t('night') : t('nights', { n: nights })}`], [t('email'), r.email]]),
+    block('stay', t('steps.stay'), [[t('arrival'), showDate(r.arrivalDate)], [t('departure'), `${showDate(r.departureDate)} · ${nights === 1 ? t('night') : t('nights', { n: nights })}`], [t('email'), r.email], ...(r.phone ? [[t(`channel.${r.contactBy}`), r.phone]] : [])]),
     r.guests.slice(0, r.guestsCount).map(guest => block('guests', t('guest', { n: guest.position }), guest.data ? [
       [t('lastName'), guest.data.lastName], [t('firstName'), guest.data.firstName], [t('birthDate'), showDate(guest.data.birthDate)], [guest.docType ? t(guest.docType) : t('docType'), guest.data.docNumber]] : [])),
     block('documents', t('steps.documents'), Array.from({ length: r.guestsCount }, (_, i) => [t('guest', { n: i + 1 }), r.documents.filter(item => item.position === i + 1).map(item => t(item.side)).join(', ')])),
@@ -242,14 +246,20 @@ function reviewStep() {
 
 function statusPage() {
   if (state.access) return stayPage({ state, t, api, card, sessionTools, handleError });
-  const r = state.registration, [title, text] = t(`status.${r.status}`);
-  return card(title, text,
+  const r = state.registration, [title, text] = t(`status.${r.status}`), sent = r.status === 'SUBMITTED';
+  const hero = { SUBMITTED: 'done', CHANGES_REQUESTED: 'pencil', CLOSED: 'heart' }[r.status] || 'chat';
+  // A che punto siamo: il passaggio in corso è quello evidenziato.
+  const timeline = sent && h('ol', { class: 'timeline' }, ['done', 'search', 'chat', 'key'].map((name, i) => h('li', { class: ['past', 'now'][i] || '', 'aria-current': i === 1 ? 'step' : null },
+    icon(name, 'small'), h('div', {}, h('strong', {}, t('timeline')[i]), h('span', {}, i === 2 ? t(`notify.${r.contactBy || 'EMAIL'}`) : t('timelineText')[i])))));
+  const page = card(title, text,
     r.message && h('blockquote', {}, h('strong', {}, t('message')), h('p', {}, r.message)),
-    r.arrivalDate && h('p', { class: 'dates' }, `${showDate(r.arrivalDate)} → ${showDate(r.departureDate)}`),
+    r.arrivalDate && h('p', { class: 'dates' }, icon('calendar', 'small'), `${showDate(r.arrivalDate)} → ${showDate(r.departureDate)}`), timeline,
     h('div', { class: 'actions' }, r.status === 'CHANGES_REQUESTED'
       ? h('button', { type: 'button', class: 'btn primary', onclick: () => go(STEPS[0]) }, t('fix'))
       : h('button', { type: 'button', class: 'btn ghost', onclick: event => busy(event.currentTarget, t('loading'), async () => { await reload(); render(); }) }, t('refresh'))),
     sessionTools());
+  page.prepend(h('div', { class: `hero ${sent ? 'cheer' : ''}` }, icon(hero, 'big')));
+  return page;
 }
 
 /* ---------- struttura ---------- */

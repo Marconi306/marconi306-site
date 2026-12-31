@@ -1,6 +1,6 @@
 import { unauthorized, verifyAdmin } from '../../../_lib/admin-auth.js';
 import { fetchIcalRanges } from '../../../_lib/booking.js';
-import { loadEmail, loadGuests } from '../../../_lib/checkin-data.js';
+import { loadContact, loadGuests } from '../../../_lib/checkin-data.js';
 import { accessSettings, accessState, accessWindow, readSecrets } from '../../../_lib/checkin-access.js';
 import { listDocuments } from '../../../_lib/checkin-documents.js';
 import { notifyGuest } from '../../../_lib/checkin-notify.js';
@@ -58,12 +58,12 @@ async function accessView(env, r) {
 }
 
 async function detail(env, r) {
-  const draft = r.status === 'DRAFT', email = draft ? '' : await loadEmail(env, r);
+  const draft = r.status === 'DRAFT', { email, phone, contactBy } = draft ? {} : await loadContact(env, r);
   const booking = r.booking_id && await env.DB.prepare('SELECT * FROM bookings WHERE id=?1').bind(r.booking_id).first();
   const reviewer = r.reviewed_by && await env.DB.prepare('SELECT display_name FROM admin_users WHERE id=?1').bind(r.reviewed_by).first();
   const verifier = r.identity_verified_by && await env.DB.prepare('SELECT display_name FROM admin_users WHERE id=?1').bind(r.identity_verified_by).first();
   return {
-    ...summary(r), email, message: r.review_message, reviewedAt: r.reviewed_at, reviewedBy: reviewer?.display_name || null, identityVerifiedBy: verifier?.display_name || null,
+    ...summary(r), email, phone, contactBy, message: r.review_message, reviewedAt: r.reviewed_at, reviewedBy: reviewer?.display_name || null, identityVerifiedBy: verifier?.display_name || null,
     access: r.status === 'APPROVED' ? await accessView(env, r) : null,
     rulesVersion: r.rules_version, rulesAcceptedAt: r.rules_accepted_at, privacyVersion: r.privacy_version, privacySeenAt: r.privacy_seen_at,
     guests: draft ? [] : await loadGuests(env, r.id), documents: draft ? [] : await listDocuments(env, r.id), booking: booking ? bookingView(booking) : null,

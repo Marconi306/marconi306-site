@@ -1,5 +1,5 @@
 import { missingSides, parseGuest, parseStay } from '../../../checkin-app/validate.js';
-import { currentRules, EDITABLE, loadEmail, loadGuests } from '../../_lib/checkin-data.js';
+import { currentRules, EDITABLE, loadContact, loadGuests } from '../../_lib/checkin-data.js';
 import { listDocuments } from '../../_lib/checkin-documents.js';
 import { currentRegistration } from '../../_lib/checkin-session.js';
 import { notifyGuest, notifyOwner } from '../../_lib/checkin-notify.js';
@@ -13,8 +13,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const id = registration.id;
 
   // Il server ricontrolla tutto: la pagina non fa fede.
-  const email = await loadEmail(env, registration);
-  const stay = parseStay({ arrivalDate: registration.arrival_date, departureDate: registration.departure_date, guestsCount: registration.guests_count, email, privacySeen: Boolean(registration.privacy_seen_at) });
+  const contact = await loadContact(env, registration);
+  const stay = parseStay({ arrivalDate: registration.arrival_date, departureDate: registration.departure_date, guestsCount: registration.guests_count, ...contact, privacySeen: Boolean(registration.privacy_seen_at) });
   if (Object.keys(stay.errors).length) return json({ code: 'INCOMPLETE', step: 'stay' }, { status: 422 });
   const guests = await loadGuests(env, id), documents = await listDocuments(env, id);
   for (let position = 1; position <= registration.guests_count; position += 1) {

@@ -23,7 +23,7 @@ h2{font-size:1.65rem}
 .bar i{flex:1;height:4px;background:var(--line)}
 .bar i.on{background:var(--sage-dark)}
 .needs{list-style:none;padding:0;margin:0 0 24px;border-top:1px solid var(--line)}
-.needs li{padding:13px 0;border-bottom:1px solid var(--line);font-weight:600}
+.needs li{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:600}
 .field{margin-bottom:18px;min-width:0}
 .field label,legend{display:block;font-weight:600;margin-bottom:7px;padding:0}
 input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=file]),select{width:100%;min-width:0;min-height:52px;padding:12px 14px;border:1px solid var(--edge);border-radius:2px;background:#fff;color:var(--ink);font:inherit;-webkit-appearance:none;appearance:none}
@@ -59,6 +59,7 @@ fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}
 .guest+.guest{border-top:1px solid var(--line);padding-top:26px;margin-top:26px}
 .guest h2{margin-bottom:16px}
 .rules article{padding:16px 0;border-top:1px solid var(--line)}
+.rules article:has(>.icon){display:grid;grid-template-columns:52px 1fr;gap:16px;align-items:start;padding:20px 0}
 .rules p{margin:6px 0 0;color:var(--muted)}
 .version{color:var(--muted);font-size:.88rem}
 .summary{border-top:1px solid var(--line);padding:14px 0}
@@ -70,6 +71,7 @@ dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
 blockquote{margin:20px 0;padding:16px;background:var(--sage-light)}
 blockquote p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .dates{font-weight:600}
+.dates:has(.icon){display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 6px}
 .foot{text-align:center;padding:20px 16px calc(26px + env(safe-area-inset-bottom));color:var(--muted);font-size:.9rem}
 .foot a{color:var(--sage-dark);font-weight:600;display:inline-block;padding:10px}
 .foot p{margin:4px 0}
@@ -148,3 +150,52 @@ label.btn:focus-within{outline:3px solid var(--sage);outline-offset:2px}
 .qr .intro{margin:4px 0 12px}
 .qr canvas{display:block;width:min(240px,100%);height:auto;border:1px solid var(--line)}
 @media(min-width:560px){.contacts{grid-template-columns:1fr 1fr}.entry:has(img){display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start}.entry .photo{margin:0}}
+
+/* ---------- icone e animazioni ---------- */
+.icon{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:var(--tone);background:var(--tint)}
+.icon svg{width:28px;height:28px;overflow:visible}
+.icon .t{fill:var(--tone);fill-opacity:.24;stroke:none}
+.icon.small{width:40px;height:40px}.icon.small svg{width:22px;height:22px}
+.icon.big{width:92px;height:92px}.icon.big svg{width:50px;height:50px}
+.tone-sage{--tone:#5f704f;--tint:#e6eedf}.tone-clay{--tone:#a9583a;--tint:#f8e6dc}.tone-sun{--tone:#96690f;--tint:#faedcc}.tone-sea{--tone:#2f7180;--tint:#dceff1}
+.hero{display:grid;justify-items:center;margin-bottom:20px}
+.hero+h1,.hero+h1+.intro{text-align:center}
+.cheer .icon{position:relative;color:#fff;background:var(--sage-dark)}
+.cheer .icon svg{stroke-width:2.200}
+.cheer .icon:before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--sage);opacity:0}
+.cheer .icon:after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.500px;border-radius:50%;opacity:0;box-shadow:0 -72px #d99a2b,62px -36px #a9583a,62px 36px #2f7180,0 72px #778768,-62px 36px #d99a2b,-62px -36px #2f7180}
+.timeline{list-style:none;margin:26px 0 0;padding:0}
+.timeline li{position:relative;display:grid;grid-template-columns:40px 1fr;gap:14px;padding-bottom:22px}
+.timeline li:not(:last-child):before{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line)}
+.timeline li.past:before{background:var(--sage)}
+.timeline li:last-child{padding-bottom:0}
+.timeline strong{display:block;padding-top:2px}
+.timeline span:not(.icon){color:var(--muted);font-size:.95rem}
+.timeline .past .icon{color:#fff;background:var(--sage-dark)}
+@media(prefers-reduced-motion:no-preference){
+  .icon .m{transform-box:fill-box;transform-origin:center}
+  .icon.seen{animation:pop .5s cubic-bezier(.3,1.500,.5,1)}
+  .seen .turn{transform-box:view-box;transform-origin:12px 12px;animation:turn 1.400s .15s ease-in-out}
+  .seen .sway{transform-origin:50% 100%;animation:sway 1.600s .15s ease-in-out}
+  .seen .rise{animation:rise .9s .15s ease-out}
+  .seen .slide{animation:slide .9s .15s ease-out}
+  .seen .drift{animation:drift 2s .15s ease-in-out}
+  .seen .flip{animation:flip 1.200s .15s ease-in-out}
+  .seen .beat{animation:beat 1.200s .15s ease-in-out}
+  .seen .draw{stroke-dasharray:18;animation:draw .5s .25s ease-out backwards}
+  .timeline .now .icon{animation:pulse 2s ease-out infinite}
+  .cheer .seen:before{animation:ring .9s .3s ease-out}
+  .cheer .seen:after{animation:burst .9s .35s ease-out}
+  @keyframes pop{from{transform:scale(.6)}}
+  @keyframes turn{to{transform:rotate(360deg)}}
+  @keyframes sway{25%{transform:rotate(-9deg)}60%{transform:rotate(7deg)}85%{transform:rotate(-3deg)}}
+  @keyframes rise{40%{transform:translateY(-14%)}70%{transform:translateY(3%)}}
+  @keyframes slide{from{transform:translateX(18%)}}
+  @keyframes drift{from{opacity:0;transform:translateY(25%)}50%{opacity:1}}
+  @keyframes flip{50%{transform:scaleX(.08)}}
+  @keyframes beat{25%,65%{transform:scale(1.140)}45%{transform:scale(1)}}
+  @keyframes draw{from{stroke-dashoffset:18}to{stroke-dashoffset:0}}
+  @keyframes pulse{from{box-shadow:0 0 0 0 rgba(217,154,43,.5)}70%,to{box-shadow:0 0 0 12px rgba(217,154,43,0)}}
+  @keyframes ring{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.600)}}
+  @keyframes burst{from{opacity:0;transform:scale(.4)}40%{opacity:1}to{opacity:0;transform:scale(1.150)}}
+}

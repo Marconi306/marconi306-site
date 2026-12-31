@@ -21,6 +21,12 @@ const HISTORY_LABEL = {
   ACCESS_CODE_SEEN: 'Codice visto dall’ospite', ACCESS_CODE_CHANGED: 'Codice della cassetta cambiato', ACCESS_SECRETS_VIEWED: 'Codice e password consultati', ACCESS_HOURS_CHANGED: 'Orari di accesso modificati', ACCESS_WINDOW_CHANGED: 'Orari dell’ospite modificati',
   WIFI_CHANGED: 'Wi-Fi modificato', VIDEO_UPDATED: 'Video caricato', VIDEO_REMOVED: 'Video eliminato', GUIDE_UPDATED: 'Guida modificata'
 };
+const CONTACT_LABEL = { WHATSAPP: 'WhatsApp', SMS: 'SMS', EMAIL: 'Solo email' };
+// Messaggi pronti nella lingua dell'ospite: solo stato e link, mai codici o dati personali.
+const GUEST_MESSAGES = {
+  it: { APPROVED: 'Ciao! La tua registrazione per Marconi306 è approvata. Qui trovi i prossimi passi: {link}', VERIFIED: 'Ciao! Il riconoscimento è completato. Qui trovi le istruzioni per entrare, o l’orario in cui compariranno: {link}', CHANGES_REQUESTED: 'Ciao! Per completare la registrazione a Marconi306 manca un piccolo dettaglio. Lo trovi qui: {link}', REJECTED: 'Ciao, non abbiamo potuto approvare la registrazione per Marconi306. Rispondi a questo messaggio e troviamo una soluzione.', REVOKED: 'Ciao, l’accesso a Marconi306 è stato sospeso. Rispondi a questo messaggio per qualsiasi chiarimento.' },
+  en: { APPROVED: 'Hi! Your registration for Marconi306 is approved. You will find the next steps here: {link}', VERIFIED: 'Hi! Your identity check is complete. Here are your entry instructions, or the time they will appear: {link}', CHANGES_REQUESTED: 'Hi! One small detail is missing to complete your registration at Marconi306. You will find it here: {link}', REJECTED: 'Hi, we were unable to approve your registration for Marconi306. Reply to this message and we will find a solution.', REVOKED: 'Hi, your access to Marconi306 has been suspended. Reply to this message if you have any questions.' }
+};
 const countryNames = new Intl.DisplayNames(['it'], { type: 'region' });
 const el = (tag, className = '', text = '') => { const node = document.createElement(tag); if (className) node.className = className; if (text !== '') node.textContent = text; return node; };
 const pick = key => CHECKIN_FILTERS.find(item => item[0] === key)[2];
@@ -71,6 +77,16 @@ function showCheckinDialog(eyebrow, title, ...nodes) {
   $('#checkin-content').replaceChildren(...nodes.filter(Boolean));
   if (!checkinDialog.open) checkinDialog.showModal();
   checkinDialog.scrollTop = 0;
+}
+// WhatsApp o SMS si aprono con il testo già scritto: resta solo da premere invio.
+function messageBlock(r) {
+  const text = r.phone && !r.receipt && GUEST_MESSAGES[r.locale === 'en' ? 'en' : 'it'][r.status === 'APPROVED' && r.identityVerifiedAt ? 'VERIFIED' : r.status]?.replace('{link}', `${location.origin}/check-in`);
+  if (!text) return null;
+  const whatsapp = makeLink('Avvisa su WhatsApp', `https://wa.me/${r.phone.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`, ''), sms = makeLink('Avvisa via SMS', `sms:${r.phone}?&body=${encodeURIComponent(text)}`, '');
+  sms.removeAttribute('target');
+  const links = r.contactBy === 'SMS' ? [sms, whatsapp] : [whatsapp, sms], tools = el('div', 'doc-tools');
+  links[0].className = 'send-link'; links[1].className = 'secondary'; tools.append(...links);
+  return block('Avvisa l’ospite', el('p', 'muted', `Preferisce ${CONTACT_LABEL[r.contactBy]}. Il messaggio è già scritto: controllalo e premi invio. L’SMS si apre meglio dal telefono.`), tools);
 }
 function facts(rows) {
   const grid = el('div', 'detail-grid');
@@ -129,7 +145,8 @@ async function openCheckin(id) {
   const live = ['SUBMITTED', 'CHANGES_REQUESTED', 'APPROVED'].includes(r.status), nodes = [el('span', `status S-${r.status}`, CHECKIN_STATUS[r.status])];
   if (live && r.overlapping) nodes.push(el('p', 'notice bad', 'Attenzione: esiste un’altra registrazione per date sovrapposte.'));
   if (r.booking && r.booking.status !== 'CONFIRMED') nodes.push(el('p', 'notice bad', 'Attenzione: la prenotazione collegata non è più confermata.'));
-  nodes.push(facts([['Soggiorno', `${date(r.arrivalDate)} → ${date(r.departureDate)}`], ['Ospiti', r.guestsCount], ['Email', r.email], ['Lingua', r.locale === 'en' ? 'Inglese' : 'Italiano'],
+  nodes.push(messageBlock(r));
+  nodes.push(facts([['Soggiorno', `${date(r.arrivalDate)} → ${date(r.departureDate)}`], ['Ospiti', r.guestsCount], ['Email', r.email], ...(r.phone ? [['Cellulare', `${r.phone} · ${CONTACT_LABEL[r.contactBy]}`]] : []), ['Lingua', r.locale === 'en' ? 'Inglese' : 'Italiano'],
     ['Inviata', dateTime(r.submittedAt)], ['Regolamento', r.rulesVersion ? `Versione ${r.rulesVersion}, accettato ${dateTime(r.rulesAcceptedAt)}` : '—'],
     ...(r.reviewedAt ? [['Ultima decisione', `${r.reviewedBy || ''} · ${dateTime(r.reviewedAt)}`]] : []), ...(r.receipt ? [['Alloggiati Web', `${r.receipt} · ${dateTime(r.receiptAt)}`]] : [])]));
   if (r.message) nodes.push(block('Messaggio inviato all’ospite', el('div', 'notes', r.message)));
