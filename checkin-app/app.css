@@ -185,6 +185,7 @@ label.btn:focus-within{outline:3px solid var(--sage);outline-offset:2px}
 }
 
 /* ---------- pagina unica ---------- */
+.dates-note{margin:-6px 0 18px;color:var(--muted);font-size:.9rem}
 .grid.two{grid-template-columns:1fr 1fr;gap:0 10px}
 .grid.two input{padding-left:8px;padding-right:6px}
 .grid.two input::-webkit-calendar-picker-indicator{margin:0;padding:0}

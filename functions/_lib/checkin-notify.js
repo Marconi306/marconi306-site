@@ -28,9 +28,9 @@ export async function notifyGuest(env, registration, kind, origin) {
   });
 }
 
-export async function notifyOwner(env, registration, again, origin, automatic = false) {
+export async function notifyOwner(env, registration, again, origin, automatic = false, reason = '') {
   const settings = await notificationSettings(env);
   const recipients = settings.recipients.length ? settings.recipients : [env.BOOKING_NOTIFICATION_EMAIL].filter(Boolean);
   if (!(again ? settings.ownerChanges : settings.ownerNew) || !recipients.length) return 'OFF';
-  return attempt(env, registration.id, 'OWNER', () => emailOwner(env, { to: recipients, arrivalDate: registration.arrival_date, again, automatic, origin }));
+  return attempt(env, registration.id, 'OWNER', () => emailOwner(env, { to: recipients, arrivalDate: registration.arrival_date, again, automatic, reason, origin }));
 }

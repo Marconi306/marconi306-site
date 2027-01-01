@@ -1,9 +1,9 @@
-import { documentBox, emptyGuest, forget, savedGuest } from './documents.js?v=4efcd693f6';
-import { h } from './dom.js?v=4efcd693f6';
-import { texts } from './i18n.js?v=4efcd693f6';
-import { icon, ruleIcon } from './icons.js?v=4efcd693f6';
-import { stayPage } from './stay.js?v=4efcd693f6';
-import { missingSides, parseStay, shiftDate, todayInRome } from './validate.js?v=4efcd693f6';
+import { documentBox, emptyGuest, forget, savedGuest } from './documents.js?v=8e1190fc78';
+import { h } from './dom.js?v=8e1190fc78';
+import { texts } from './i18n.js?v=8e1190fc78';
+import { icon, ruleIcon } from './icons.js?v=8e1190fc78';
+import { stayPage } from './stay.js?v=8e1190fc78';
+import { missingSides, parseStay, shiftDate, todayInRome } from './validate.js?v=8e1190fc78';
 
 const WHATSAPP = 'https://wa.me/393278562974';
 const root = document.getElementById('app');
@@ -19,9 +19,11 @@ function readInvite() {
   let saved = value;
   try { saved ||= localStorage.getItem(INVITE); } catch { /* memoria non disponibile */ }
   const [arrivalDate, departureDate, ...rest] = String(saved || '').split('.'), token = rest.join('.');
-  return token && departureDate > todayInRome() ? { arrivalDate, departureDate, token } : null;
+  return token && departureDate > todayInRome() ? { arrivalDate, departureDate, token, fresh: Boolean(value) } : null;
 }
 const invite = readInvite();
+// Link personale aperto quando la pagina è già aperta: cambia solo la parte finale dell'indirizzo, quindi va riletto.
+addEventListener('hashchange', () => { if (location.hash.includes('soggiorno=')) location.reload(); });
 
 const t = (key, values = {}) => {
   let text = key.split('.').reduce((node, part) => node?.[part], texts[state.locale]) ?? key;
@@ -48,8 +50,10 @@ async function upload(position, side, blob) {
 
 // La registrazione in corso sta tutta qui finché non si preme «Invia documenti».
 function newForm(r) {
+  // Un link appena aperto vale più delle date di una bozza rimasta a metà.
+  const stay = invite?.fresh && (!r || r.status === 'DRAFT') || !r?.arrivalDate ? invite : r;
   return {
-    arrivalDate: r?.arrivalDate || invite?.arrivalDate || '', departureDate: r?.departureDate || invite?.departureDate || '', guestsCount: r?.guestsCount || 1,
+    arrivalDate: stay?.arrivalDate || '', departureDate: stay?.departureDate || '', guestsCount: r?.guestsCount || 1,
     name: r?.name || '', email: r?.email || '', phone: r?.phone || '', sms: r?.contactBy === 'SMS', privacySeen: Boolean(r?.privacySeen), rules: false,
     guests: [1, 2].map(position => r?.guests ? savedGuest(r, position) : emptyGuest())
   };
@@ -205,6 +209,7 @@ function formPage(errors = {}) {
   const page = card(t('formTitle'), t('formText'),
     state.registration?.message && h('blockquote', {}, h('strong', {}, t('message')), h('p', {}, state.registration.message)),
     h('div', { class: 'grid two' }, field('arrivalDate', t('arrival'), arrival, { error: errors.arrivalDate }), field('departureDate', t('departure'), departure, { error: errors.departureDate })),
+    invite && h('p', { class: 'dates-note' }, t('datesNote')),
     choices('guestsCount', [[1, t('one')], [2, t('two')]], form.guestsCount, value => { form.guestsCount = value; people(); }, t('guestsCount')),
     boxes,
     h('section', { class: 'contact' }, h('h2', {}, t('contactTitle')),

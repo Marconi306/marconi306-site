@@ -56,9 +56,9 @@ export async function emailInvite(env, { to, locale, message, origin }) {
   }, crypto.randomUUID());
 }
 
-export async function emailOwner(env, { to, arrivalDate, again, automatic, origin }) {
+export async function emailOwner(env, { to, arrivalDate, again, automatic, reason, origin }) {
   const title = again ? 'Integrazione ricevuta' : automatic ? 'Self check-in ricevuto e approvato' : 'Nuovo self check-in da verificare';
-  const text = `Arrivo previsto: ${arrivalDate.split('-').reverse().join('/')}. Dati e documenti si consultano solo nella dashboard.`;
+  const text = `Arrivo previsto: ${arrivalDate.split('-').reverse().join('/')}.${reason ? ` Non si è sbloccata da sola: ${reason} Aprila e approvala tu.` : ''} Dati e documenti si consultano solo nella dashboard.`;
   const url = `${origin}/admin/`;
   return sendResendEmail(env, { to, subject: `${title} – Marconi306`, html: layout(title, text, 'Apri la dashboard', url), text: `${title}\n\n${text}\n\n${url}` }, crypto.randomUUID());
 }

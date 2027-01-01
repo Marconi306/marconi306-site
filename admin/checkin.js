@@ -13,7 +13,7 @@ const METHOD_LABEL = { CAMERA: 'Telecamera all’ingresso', VIDEO_CALL: 'Videoch
 const HISTORY_LABEL = {
   LOGIN: 'Accesso alla dashboard', LOGOUT: 'Uscita dalla dashboard', LOGIN_FAILED: 'Accesso non riuscito', BOOKING_CREATED: 'Prenotazione creata', BOOKING_UPDATED: 'Prenotazione modificata', BOOKING_CANCELLED: 'Prenotazione annullata',
   PRICING_UPDATED: 'Prezzi modificati', PRICING_RESET: 'Prezzi ripristinati', BOOKING_EMAIL_RESENT: 'Email reinviate',
-  CHECKIN_AUTO_APPROVED: 'Approvata in automatico', AUTOMATIC_ON: 'Sblocco automatico attivato', AUTOMATIC_OFF: 'Sblocco automatico disattivato', INVITE_TEXT_UPDATED: 'Messaggio del link modificato', CHECKIN_INVITED: 'Link del check-in inviato per email', CHECKIN_STARTED: 'Check-in iniziato', CHECKIN_RESUMED: 'Check-in ripreso dal link', CHECKIN_SUBMITTED: 'Registrazione inviata', CHECKIN_RESUBMITTED: 'Integrazione inviata',
+  CHECKIN_AUTO_APPROVED: 'Approvata in automatico', CHECKIN_NOT_AUTOMATIC: 'Non sbloccata da sola: da approvare', AUTOMATIC_ON: 'Sblocco automatico attivato', AUTOMATIC_OFF: 'Sblocco automatico disattivato', INVITE_TEXT_UPDATED: 'Messaggio del link modificato', CHECKIN_INVITED: 'Link del check-in inviato per email', CHECKIN_STARTED: 'Check-in iniziato', CHECKIN_RESUMED: 'Check-in ripreso dal link', CHECKIN_SUBMITTED: 'Registrazione inviata', CHECKIN_RESUBMITTED: 'Integrazione inviata',
   CHECKIN_VIEWED: 'Dati consultati', DOCUMENT_VIEWED: 'Documento visualizzato', DOCUMENT_DOWNLOADED: 'Documento scaricato', CHECKIN_APPROVED: 'Registrazione approvata', CHANGES_REQUESTED: 'Integrazione richiesta',
   CHECKIN_REJECTED: 'Registrazione rifiutata', ACCESS_REVOKED: 'Accesso revocato', IDENTITY_VERIFIED: 'Ospite riconosciuto dal vivo', IDENTITY_CLEARED: 'Riconoscimento annullato', BOOKING_LINKED: 'Prenotazione collegata', BOOKING_UNLINKED: 'Prenotazione scollegata',
   ALLOGGIATI_RECORDED: 'Ricevuta Alloggiati registrata, dati eliminati', DATA_ERASED: 'Dati eliminati su richiesta', REGISTRATION_DELETED: 'Registrazione eliminata', DRAFT_EXPIRED: 'Bozza scaduta ed eliminata', DOCUMENTS_EXPIRED: 'Immagini eliminate per scadenza', CHECKIN_EXPIRED: 'Dati eliminati per scadenza',
@@ -154,6 +154,7 @@ async function openCheckin(id) {
   try { r = (await api(`${CHECKIN_API}registrations?id=${encodeURIComponent(id)}`)).registration; } catch (error) { checkinNotice(error.message, true); return; }
   const names = r.name || r.guests.filter(guest => guest.data).map(guest => `${guest.data.firstName} ${guest.data.lastName}`).join(', ');
   const live = ['SUBMITTED', 'CHANGES_REQUESTED', 'APPROVED'].includes(r.status), nodes = [el('span', `status S-${r.status}`, CHECKIN_STATUS[r.status])];
+  if (r.manualReason) nodes.push(el('p', 'notice', `Non si è sbloccata da sola. ${r.manualReason} Se riconosci l’ospite, premi «Approva la registrazione».`));
   if (live && r.overlapping) nodes.push(el('p', 'notice bad', 'Attenzione: esiste un’altra registrazione per date sovrapposte.'));
   if (r.booking && r.booking.status !== 'CONFIRMED') nodes.push(el('p', 'notice bad', 'Attenzione: la prenotazione collegata non è più confermata.'));
   nodes.push(messageBlock(r));

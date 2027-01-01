@@ -1,7 +1,7 @@
 import { missingSides, parseStay } from '../../../checkin-app/validate.js';
 import { currentRules, EDITABLE, loadContact, loadGuests } from '../../_lib/checkin-data.js';
 import { accessSettings } from '../../_lib/checkin-access.js';
-import { approveAutomatically } from '../../_lib/checkin-invite.js';
+import { approveAutomatically, MANUAL_REASONS } from '../../_lib/checkin-invite.js';
 import { listDocuments } from '../../_lib/checkin-documents.js';
 import { currentRegistration } from '../../_lib/checkin-session.js';
 import { notifyGuest, notifyOwner } from '../../_lib/checkin-notify.js';
@@ -34,10 +34,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   await audit(env, { actorType: 'GUEST', action: again ? 'CHECKIN_RESUBMITTED' : 'CHECKIN_SUBMITTED', targetType: 'REGISTRATION', targetId: id, details: { rulesVersion: rules.version } });
 
   // Se avete chiesto voi un'integrazione, la controllate voi.
-  const automatic = !again && (await accessSettings(env)).automatic && await approveAutomatically(env, registration, body.invite);
-  if (automatic) await audit(env, { actorType: 'SYSTEM', action: 'CHECKIN_AUTO_APPROVED', targetType: 'REGISTRATION', targetId: id });
+  const tried = !again && (await accessSettings(env)).automatic, reason = tried ? await approveAutomatically(env, registration, body.invite) : null, automatic = tried && !reason;
+  if (tried) await audit(env, { actorType: 'SYSTEM', action: automatic ? 'CHECKIN_AUTO_APPROVED' : 'CHECKIN_NOT_AUTOMATIC', targetType: 'REGISTRATION', targetId: id, details: reason ? { reason } : undefined });
 
   const origin = new URL(request.url).origin;
-  waitUntil(Promise.all([notifyGuest(env, registration, automatic ? 'APPROVED' : 'SUBMITTED', origin), notifyOwner(env, registration, again, origin, automatic)]));
+  waitUntil(Promise.all([notifyGuest(env, registration, automatic ? 'APPROVED' : 'SUBMITTED', origin), notifyOwner(env, registration, again, origin, automatic, MANUAL_REASONS[reason])]));
   return json({ success: true });
 }
