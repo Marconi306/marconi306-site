@@ -16,7 +16,7 @@ const HISTORY_LABEL = {
   CHECKIN_STARTED: 'Check-in iniziato', CHECKIN_RESUMED: 'Check-in ripreso dal link', CHECKIN_SUBMITTED: 'Registrazione inviata', CHECKIN_RESUBMITTED: 'Integrazione inviata',
   CHECKIN_VIEWED: 'Dati consultati', DOCUMENT_VIEWED: 'Documento visualizzato', DOCUMENT_DOWNLOADED: 'Documento scaricato', CHECKIN_APPROVED: 'Registrazione approvata', CHANGES_REQUESTED: 'Integrazione richiesta',
   CHECKIN_REJECTED: 'Registrazione rifiutata', ACCESS_REVOKED: 'Accesso revocato', IDENTITY_VERIFIED: 'Ospite riconosciuto dal vivo', IDENTITY_CLEARED: 'Riconoscimento annullato', BOOKING_LINKED: 'Prenotazione collegata', BOOKING_UNLINKED: 'Prenotazione scollegata',
-  ALLOGGIATI_RECORDED: 'Ricevuta Alloggiati registrata, dati eliminati', DATA_ERASED: 'Dati eliminati su richiesta', DRAFT_EXPIRED: 'Bozza scaduta ed eliminata', DOCUMENTS_EXPIRED: 'Immagini eliminate per scadenza', CHECKIN_EXPIRED: 'Dati eliminati per scadenza',
+  ALLOGGIATI_RECORDED: 'Ricevuta Alloggiati registrata, dati eliminati', DATA_ERASED: 'Dati eliminati su richiesta', REGISTRATION_DELETED: 'Registrazione eliminata', DRAFT_EXPIRED: 'Bozza scaduta ed eliminata', DOCUMENTS_EXPIRED: 'Immagini eliminate per scadenza', CHECKIN_EXPIRED: 'Dati eliminati per scadenza',
   RULES_PUBLISHED: 'Regolamento pubblicato', NOTIFICATIONS_UPDATED: 'Notifiche modificate', EMAIL_FAILED: 'Email non riuscita',
   ACCESS_CODE_SEEN: 'Codice visto dall’ospite', ACCESS_CODE_CHANGED: 'Codice della cassetta cambiato', ACCESS_SECRETS_VIEWED: 'Codice e password consultati', ACCESS_HOURS_CHANGED: 'Orari di accesso modificati', ACCESS_WINDOW_CHANGED: 'Orari dell’ospite modificati',
   WIFI_CHANGED: 'Wi-Fi modificato', VIDEO_UPDATED: 'Video caricato', VIDEO_REMOVED: 'Video eliminato', GUIDE_UPDATED: 'Guida modificata'
@@ -61,7 +61,9 @@ function renderCheckins() {
     when.append(el('strong', '', `${date(item.arrivalDate)} → ${date(item.departureDate)}`), el('p', 'muted', plural(item.guestsCount || 0, 'ospite', 'ospiti')));
     next.append(el('p', 'muted', nextStepText(item)));
     open.setAttribute('aria-label', `Apri la registrazione di ${item.names.join(', ') || date(item.arrivalDate)}`);
-    card.append(who, when, next, open); return card;
+    const erase = makeButton('Elimina', 'secondary erase', event => deleteCheckin(event.currentTarget, item)), buttons = el('div', 'card-buttons');
+    erase.setAttribute('aria-label', `Elimina la registrazione di ${item.names.join(', ') || date(item.arrivalDate)}`); buttons.append(open, erase);
+    card.append(who, when, next, buttons); return card;
   }));
 }
 function nextStepText(item) {
@@ -97,6 +99,15 @@ function block(title, ...nodes) { const section = el('section', 'checkin-block')
 async function working(button, work) {
   button.disabled = true;
   try { return await work(); } catch (error) { alert(error.message); return null; } finally { button.disabled = false; }
+}
+async function deleteCheckin(button, r) {
+  const who = (r.name || (r.names || []).join(', ')) || 'questo ospite', stay = `${date(r.arrivalDate)} → ${date(r.departureDate)}`;
+  const warning = r.receipt ? '\n\nATTENZIONE: qui c’è il riferimento della ricevuta Alloggiati Web. Controlla di aver già salvato la ricevuta: va conservata per 5 anni.'
+    : r.status === 'APPROVED' ? '\n\nATTENZIONE: è approvata. L’ospite non potrà più vedere codice e istruzioni. Se deve ancora arrivare o va comunicato ad Alloggiati Web, non eliminarla.' : '';
+  if (!confirm(`Eliminare per sempre la registrazione di ${who} (${stay})?\nSi cancellano dati e documenti e non si possono recuperare. La prenotazione non viene toccata.${warning}`)) return;
+  if (!await working(button, () => api(`${CHECKIN_API}registrations`, { method: 'POST', body: JSON.stringify({ id: r.id, action: 'delete' }) }))) return;
+  if (checkinDialog.open) checkinDialog.close();
+  await loadCheckins(); checkinNotice('Registrazione eliminata.');
 }
 async function checkinAction(button, r, action, extra = {}) {
   const result = await working(button, () => api(`${CHECKIN_API}registrations`, { method: 'POST', body: JSON.stringify({ id: r.id, action, ...extra }) }));
@@ -210,7 +221,7 @@ function decisionBlock(r) {
   if (['SUBMITTED', 'APPROVED'].includes(r.status) && !r.dataDeletedAt) nodes.push(ask('Che cosa deve integrare l’ospite? (nella sua lingua)', 'Chiedi integrazioni', '', true, 'request_changes'));
   if (['SUBMITTED', 'CHANGES_REQUESTED'].includes(r.status)) nodes.push(ask('Messaggio per l’ospite (facoltativo)', 'Rifiuta la registrazione', 'danger', false, 'reject', 'Rifiutare questa registrazione?'));
   if (r.status === 'APPROVED') nodes.push(ask('Messaggio per l’ospite (facoltativo)', 'Revoca l’accesso', 'danger', false, 'revoke', 'Revocare l’accesso? L’ospite non vedrà più le istruzioni.'));
-  if (['DRAFT', 'REJECTED', 'REVOKED', 'CHANGES_REQUESTED'].includes(r.status)) nodes.push(makeButton('Elimina subito dati e documenti', 'secondary', event => { if (confirm('Eliminare definitivamente dati e documenti di questa registrazione? Non si potranno recuperare.')) checkinAction(event.currentTarget, r, 'erase'); }));
+  nodes.push(makeButton('Elimina la registrazione', 'secondary erase', event => deleteCheckin(event.currentTarget, r)));
   return nodes.length ? block('Decisione', ...nodes) : null;
 }
 
@@ -222,7 +233,7 @@ function historyList(id = '') {
     const data = await api(`${CHECKIN_API}history?${new URLSearchParams({ ...(id && { id }), ...(before && { before }) })}`);
     for (const entry of data.entries) {
       const row = el('div', 'history-row'), d = entry.details || {}, who = entry.actorType === 'ADMIN' ? entry.actor || 'Amministratore' : entry.actorType === 'GUEST' ? 'Ospite' : 'Sistema';
-      const extra = [d.lang && (d.lang === 'it' ? 'italiano' : 'inglese'), d.position && `ospite ${d.position}`, d.side && SIDE_LABEL[d.side].toLowerCase(), d.method && METHOD_LABEL[d.method], d.recipient && (d.recipient === 'OWNER' ? 'a voi' : 'all’ospite'), !id && entry.targetType === 'REGISTRATION' && entry.arrivalDate && `arrivo ${date(entry.arrivalDate)}`].filter(Boolean).join(' · ');
+      const extra = [d.lang && (d.lang === 'it' ? 'italiano' : 'inglese'), d.position && `ospite ${d.position}`, d.arrival && `arrivo ${date(d.arrival)}`, d.receipt && `ricevuta ${d.receipt}`, d.side && SIDE_LABEL[d.side].toLowerCase(), d.method && METHOD_LABEL[d.method], d.recipient && (d.recipient === 'OWNER' ? 'a voi' : 'all’ospite'), !id && entry.targetType === 'REGISTRATION' && entry.arrivalDate && `arrivo ${date(entry.arrivalDate)}`].filter(Boolean).join(' · ');
       row.append(el('time', '', dateTime(entry.at)), el('strong', '', HISTORY_LABEL[entry.action] || entry.action), el('span', '', [who, extra].filter(Boolean).join(' · '))); box.insertBefore(row, more);
       before = entry.id;
     }

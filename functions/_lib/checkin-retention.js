@@ -36,15 +36,20 @@ export async function closeRegistration(env, id) {
   ]);
 }
 
+// Eliminazione definitiva: non resta nulla, nemmeno la riga nell'elenco.
+export async function deleteRegistration(env, id) {
+  await wipeDocuments(env, id);
+  await env.DB.batch([...['checkin_guests', 'checkin_tokens'].map(table => env.DB.prepare(`DELETE FROM ${table} WHERE registration_id=?1`).bind(id)),
+    env.DB.prepare('DELETE FROM checkin_registrations WHERE id=?1').bind(id)]);
+}
+
 // Tempi dichiarati nell'informativa. Gira a ogni apertura della dashboard e a ogni nuovo check-in;
 // in produzione serve anche l'esecuzione giornaliera programmata (fase 6).
 export async function purgeExpired(env) {
   const find = async where => (await env.DB.prepare(`SELECT id FROM checkin_registrations WHERE ${where} LIMIT 25`).all()).results.map(row => row.id);
 
   for (const id of await find("status='DRAFT' AND updated_at < datetime('now','-7 days')")) {
-    await wipeDocuments(env, id);
-    await env.DB.batch(['checkin_guests', 'checkin_tokens'].map(table => env.DB.prepare(`DELETE FROM ${table} WHERE registration_id=?1`).bind(id)));
-    await env.DB.prepare('DELETE FROM checkin_registrations WHERE id=?1').bind(id).run();
+    await deleteRegistration(env, id);
     await audit(env, { actorType: 'SYSTEM', action: 'DRAFT_EXPIRED', targetType: 'REGISTRATION', targetId: id });
   }
   for (const id of await find("arrival_date < date('now','-3 days') AND id IN (SELECT registration_id FROM checkin_documents)")) {

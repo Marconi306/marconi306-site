@@ -4,7 +4,7 @@ import { loadContact, loadGuests } from '../../../_lib/checkin-data.js';
 import { accessSettings, accessState, accessWindow, readSecrets } from '../../../_lib/checkin-access.js';
 import { listDocuments } from '../../../_lib/checkin-documents.js';
 import { notifyGuest } from '../../../_lib/checkin-notify.js';
-import { closeRegistration, purgeExpired, wipeIdentityData } from '../../../_lib/checkin-retention.js';
+import { deleteRegistration, purgeExpired, wipeIdentityData } from '../../../_lib/checkin-retention.js';
 import { audit, json } from '../../../_lib/security.js';
 
 const METHODS = ['CAMERA', 'VIDEO_CALL', 'IN_PERSON'];
@@ -168,10 +168,10 @@ export async function onRequestPost({ request, env }) {
     await note('ALLOGGIATI_RECORDED');
     return json({ success: true });
   }
-  if (body.action === 'erase') {
-    if (!['DRAFT', 'REJECTED', 'REVOKED', 'CHANGES_REQUESTED'].includes(row.status)) return wrongState();
-    await closeRegistration(env, id);
-    await note('DATA_ERASED');
+  // Solo la registrazione: la prenotazione collegata non viene toccata.
+  if (body.action === 'delete') {
+    await deleteRegistration(env, id);
+    await note('REGISTRATION_DELETED', { arrival: row.arrival_date, ...(row.alloggiati_receipt && { receipt: row.alloggiati_receipt }) });
     return json({ success: true });
   }
   return fail('Operazione non valida.');
