@@ -1,5 +1,5 @@
 // OCR facoltativo: gira nel browser dell'ospite, l'immagine non viene inviata a terzi.
-import { parseMrz } from './mrz.js';
+import { parseMrz } from './mrz.js?v=d0edcae68d';
 const BASE = new URL('./vendor/tesseract/', import.meta.url).href;
 let ready;
 

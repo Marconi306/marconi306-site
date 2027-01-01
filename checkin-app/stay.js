@@ -1,4 +1,4 @@
-import { h } from './dom.js';
+import { h } from './dom.js?v=d0edcae68d';
 import { qrMatrix } from './vendor/qr.js';
 
 // Pagina dell'ospite approvato: accesso (quando è aperto) e guida al soggiorno.

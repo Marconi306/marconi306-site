@@ -1,7 +1,7 @@
 // Scanner a tutto schermo: fotocamera, bordi automatici, ritaglio, rotazione, anteprima.
-import { h } from './dom.js';
-import { compress, makeCanvas, openFile } from './files.js';
-import { detectQuad, isConvex, outputSize, sharpness, warp } from './imaging.js';
+import { h } from './dom.js?v=d0edcae68d';
+import { compress, makeCanvas, openFile } from './files.js?v=d0edcae68d';
+import { detectQuad, isConvex, outputSize, sharpness, warp } from './imaging.js?v=d0edcae68d';
 
 const FULL = () => [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
 const INSET = () => [{ x: 0.06, y: 0.06 }, { x: 0.94, y: 0.06 }, { x: 0.94, y: 0.94 }, { x: 0.06, y: 0.94 }];
