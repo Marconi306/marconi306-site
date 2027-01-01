@@ -13,7 +13,7 @@ const METHOD_LABEL = { CAMERA: 'Telecamera all’ingresso', VIDEO_CALL: 'Videoch
 const HISTORY_LABEL = {
   LOGIN: 'Accesso alla dashboard', LOGOUT: 'Uscita dalla dashboard', LOGIN_FAILED: 'Accesso non riuscito', BOOKING_CREATED: 'Prenotazione creata', BOOKING_UPDATED: 'Prenotazione modificata', BOOKING_CANCELLED: 'Prenotazione annullata',
   PRICING_UPDATED: 'Prezzi modificati', PRICING_RESET: 'Prezzi ripristinati', BOOKING_EMAIL_RESENT: 'Email reinviate',
-  CHECKIN_STARTED: 'Check-in iniziato', CHECKIN_RESUMED: 'Check-in ripreso dal link', CHECKIN_SUBMITTED: 'Registrazione inviata', CHECKIN_RESUBMITTED: 'Integrazione inviata',
+  CHECKIN_INVITED: 'Link del check-in inviato per email', CHECKIN_STARTED: 'Check-in iniziato', CHECKIN_RESUMED: 'Check-in ripreso dal link', CHECKIN_SUBMITTED: 'Registrazione inviata', CHECKIN_RESUBMITTED: 'Integrazione inviata',
   CHECKIN_VIEWED: 'Dati consultati', DOCUMENT_VIEWED: 'Documento visualizzato', DOCUMENT_DOWNLOADED: 'Documento scaricato', CHECKIN_APPROVED: 'Registrazione approvata', CHANGES_REQUESTED: 'Integrazione richiesta',
   CHECKIN_REJECTED: 'Registrazione rifiutata', ACCESS_REVOKED: 'Accesso revocato', IDENTITY_VERIFIED: 'Ospite riconosciuto dal vivo', IDENTITY_CLEARED: 'Riconoscimento annullato', BOOKING_LINKED: 'Prenotazione collegata', BOOKING_UNLINKED: 'Prenotazione scollegata',
   ALLOGGIATI_RECORDED: 'Ricevuta Alloggiati registrata, dati eliminati', DATA_ERASED: 'Dati eliminati su richiesta', REGISTRATION_DELETED: 'Registrazione eliminata', DRAFT_EXPIRED: 'Bozza scaduta ed eliminata', DOCUMENTS_EXPIRED: 'Immagini eliminate per scadenza', CHECKIN_EXPIRED: 'Dati eliminati per scadenza',
@@ -280,7 +280,59 @@ async function openNotifications() {
   showCheckinDialog('SELF CHECK-IN', 'Notifiche', form);
 }
 
+/* ---------- invio del link ---------- */
+const INVITE_TEXT = {
+  it: (name, stay) => `Ciao${name && ` ${name}`}! Ti aspettiamo da Marconi306${stay && ` (${stay})`}. Prima dell’arrivo ti chiediamo di fare il check-in online: bastano pochi minuti e la foto del documento. Inizia da qui: `,
+  en: (name, stay) => `Hi${name && ` ${name}`}! We look forward to welcoming you at Marconi306${stay && ` (${stay})`}. Before you arrive, please complete the online check-in: it only takes a few minutes and a photo of your ID. Start here: `
+};
+// Senza prefisso si accettano solo i cellulari italiani; negli altri casi il prefisso va scritto.
+function fullPhone(value) {
+  const text = value.trim().replace(/^00/, '+'), digits = text.replace(/\D/g, '');
+  if (text.startsWith('+')) return digits.length >= 8 && digits.length <= 15 ? `+${digits}` : '';
+  return /^3\d{8,9}$/.test(digits) ? `+39${digits}` : /^393\d{8,9}$/.test(digits) ? `+${digits}` : '';
+}
+function openInvite(booking = null) {
+  const field = (label, node, wide) => { const wrap = el('label', wide ? 'manual-notes' : '', label); wrap.append(node); return wrap; };
+  const choice = options => { const node = el('select'); for (const [value, text] of options) node.append(new Option(text, value)); return node; };
+  const input = (type, placeholder = '') => { const node = el('input'); node.type = type; node.placeholder = placeholder; node.autocomplete = 'off'; node.maxLength = 160; return node; };
+  const bookings = state.bookings.filter(b => b.status === 'CONFIRMED' && b.source !== 'BLOCK' && b.end_date >= isoToday()).sort((a, b) => a.start_date.localeCompare(b.start_date));
+  const which = choice([['', 'Nessuna: scrivo io i dati'], ...bookings.map(b => [b.id, `${guestName(b)} · ${date(b.start_date)} → ${date(b.end_date)}`])]);
+  const lang = choice([['it', 'Italiano'], ['en', 'Inglese']]), name = input('text'), phone = input('tel', '+39 333 1234567'), email = input('email'), text = el('textarea');
+  text.rows = 6; text.maxLength = 1000;
+  const current = () => bookings.find(b => b.id === which.value);
+  let edited = false;
+  const write = () => {
+    const b = current(), day = iso => new Intl.DateTimeFormat(lang.value === 'en' ? 'en-GB' : 'it-IT', { day: 'numeric', month: 'long' }).format(parseDate(iso));
+    text.value = INVITE_TEXT[lang.value](name.value.trim(), b ? `${day(b.start_date)} – ${day(b.end_date)}` : '') + `${location.origin}/check-in`; edited = false;
+  };
+  const fill = () => { const b = current(); name.value = b?.first_name || ''; phone.value = b?.phone || ''; email.value = b?.email || ''; write(); };
+  which.addEventListener('change', fill); lang.addEventListener('change', write);
+  name.addEventListener('input', () => { if (!edited) write(); }); text.addEventListener('input', () => { edited = true; });
+  const withPhone = open => () => {
+    const number = fullPhone(phone.value);
+    if (!number) { alert('Scrivi il numero di cellulare. Se non è italiano, aggiungi il prefisso del Paese, per esempio +44.'); phone.focus(); return; }
+    open(number, encodeURIComponent(text.value.trim()));
+  };
+  const whatsapp = makeButton('WhatsApp', 'send-link', withPhone((number, message) => window.open(`https://wa.me/${number.slice(1)}?text=${message}`, '_blank', 'noopener')));
+  const sms = makeButton('SMS', 'secondary', withPhone((number, message) => { location.href = `sms:${number}?&body=${message}`; }));
+  const mail = makeButton('Email', 'secondary', async () => {
+    if (!email.value.trim() || !email.checkValidity()) { alert('Scrivi un indirizzo email valido.'); email.focus(); return; }
+    if (!confirm(`Inviare il link a ${email.value.trim()}?`)) return;
+    if (await working(mail, () => api(`${CHECKIN_API}invite`, { method: 'POST', body: JSON.stringify({ email: email.value.trim(), lang: lang.value, message: text.value, bookingId: which.value }) }))) { checkinDialog.close(); notify('Link del check-in inviato per email.'); checkinNotice('Link del check-in inviato per email.'); }
+  });
+  const copy = makeButton('Copia messaggio', 'secondary', async () => {
+    try { await navigator.clipboard.writeText(text.value.trim()); copy.textContent = 'Copiato'; setTimeout(() => { copy.textContent = 'Copia messaggio'; }, 2500); } catch { text.focus(); text.select(); }
+  });
+  const grid = el('div', 'manual-grid'), actions = el('div', 'dialog-actions invite-actions');
+  grid.append(field('Prenotazione', which, true), field('Nome', name), field('Lingua del messaggio', lang), field('Cellulare', phone), field('Email', email), field('Messaggio', text, true));
+  actions.append(whatsapp, sms, mail, copy);
+  if (booking && bookings.some(b => b.id === booking.id)) which.value = booking.id;
+  fill();
+  showCheckinDialog('SELF CHECK-IN', 'Invia il link all’ospite', grid, actions, el('p', 'muted', 'WhatsApp e SMS si aprono con il messaggio già scritto: devi solo premere invio. L’email parte subito. «Copia messaggio» serve per incollarlo nella chat di Booking o Airbnb.'));
+}
+
 const guarded = work => async () => { try { await work(); } catch (error) { checkinNotice(error.message, true); } };
+$('#checkin-invite').addEventListener('click', () => openInvite());
 $('#checkin-rules').addEventListener('click', guarded(openRules));
 $('#checkin-notifications').addEventListener('click', guarded(openNotifications));
 $('#checkin-history').addEventListener('click', () => showCheckinDialog('SELF CHECK-IN', 'Registro operazioni', historyList()));

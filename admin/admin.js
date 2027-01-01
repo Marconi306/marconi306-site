@@ -161,6 +161,7 @@ function openDetails(id){
   </div>${b.notes?`<h3>Note</h3><div class="notes">${escapeHtml(b.notes)}</div>`:''}`;
   const actions=$('#dialog-actions'); actions.innerHTML='';
   if(cleanPhone) actions.append(makeLink('Scrivi su WhatsApp',`https://wa.me/${cleanPhone.replace('+','')}?text=${encodeURIComponent(`Ciao ${b.first_name}, ti contatto in merito alla prenotazione ${code(b)} presso Marconi306.`)}`,'whatsapp'));
+  if(b.status==='CONFIRMED' && b.source!=='BLOCK' && b.end_date>=isoToday()) actions.append(makeButton('Invia link check-in','',()=>{dialog.close();openInvite(b);}));
   if(b.status==='CONFIRMED' && b.email && b.source==='ONLINE') actions.append(makeButton('Reinvia email','secondary',()=>resendEmails(b.id)));
   if(b.status==='CONFIRMED' && String(b.id).startsWith('M306-MAN')) actions.append(makeButton('Modifica','secondary',()=>openManualDialog(b)));
   if(b.status!=='CANCELLED') actions.append(makeButton('Annulla e libera date','danger',()=>cancelBooking(b)));

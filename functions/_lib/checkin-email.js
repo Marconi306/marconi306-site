@@ -28,7 +28,7 @@ function layout(title, text, label, url, note = '') {
   return `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#242424;max-width:600px;margin:auto;padding:24px;background:#fffdf9">
     <p style="letter-spacing:.15em;color:#5f704f;font-weight:bold;font-size:12px">MARCONI306</p>
     <h1 style="font-family:Georgia,serif;font-weight:500;font-size:28px">${escapeHtml(title)}</h1>
-    <p>${escapeHtml(text)}</p>
+    <p style="white-space:pre-line">${escapeHtml(text)}</p>
     <p style="margin:28px 0"><a href="${escapeHtml(url)}" style="background:#5f704f;color:#fff;padding:14px 22px;text-decoration:none;font-weight:bold">${escapeHtml(label)}</a></p>
     <p style="color:#6e665b;font-size:13px">${escapeHtml(note)}</p></div>`;
 }
@@ -41,6 +41,15 @@ export async function emailGuest(env, { to, locale, kind, origin, token }) {
   return sendResendEmail(env, {
     to, subject: `${title} – Marconi306`, html: layout(title, text, label, url, texts.note),
     text: `${title}\n\n${text}\n\n${url}\n\n${texts.note}\n\nMarconi306`, reply_to: env.BOOKING_NOTIFICATION_EMAIL || undefined
+  }, crypto.randomUUID());
+}
+
+// Primo invito: link generico, messaggio scritto o controllato dal proprietario.
+export async function emailInvite(env, { to, locale, message, origin }) {
+  const url = `${origin}/check-in`, [title, label] = locale === 'en' ? ['Your online check-in', 'Start check-in'] : ['Il tuo check-in online', 'Inizia il check-in'];
+  return sendResendEmail(env, {
+    to, subject: `${title} – Marconi306`, html: layout(title, message.replaceAll(url, '').trim(), label, url),
+    text: message.includes(url) ? message : `${message}\n\n${url}`, reply_to: env.BOOKING_NOTIFICATION_EMAIL || undefined
   }, crypto.randomUUID());
 }
 
