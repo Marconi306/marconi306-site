@@ -9,7 +9,8 @@ const FIELDS = { titleIt: 120, textIt: 2000, titleEn: 120, textEn: 2000 };
 export async function onRequestGet({ request, env }) {
   if (!await verifyAdmin(request, env)) return unauthorized();
   const { results } = await env.DB.prepare('SELECT version, published_at FROM house_rules ORDER BY version DESC LIMIT 20').all();
-  return json({ rules: await currentRules(env), versions: results, notifications: await notificationSettings(env), defaultRecipient: env.BOOKING_NOTIFICATION_EMAIL || '' });
+  const invite = await env.DB.prepare("SELECT value FROM checkin_settings WHERE key='invite'").first();
+  return json({ inviteTexts: invite ? JSON.parse(invite.value) : {}, rules: await currentRules(env), versions: results, notifications: await notificationSettings(env), defaultRecipient: env.BOOKING_NOTIFICATION_EMAIL || '' });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -28,6 +29,17 @@ export async function onRequestPost({ request, env }) {
     if (!saved) return fail('Il regolamento è stato aggiornato da un’altra persona. Riapri la finestra.', 409);
     await audit(env, { actorId: admin.id, action: 'RULES_PUBLISHED', targetType: 'RULES', targetId: String(saved.version) });
     return json({ success: true, version: saved.version });
+  }
+
+  // Testo dell'invito salvato dal proprietario; vuoto = si torna a quello originale.
+  if (body.invite) {
+    const lang = body.invite.lang === 'en' ? 'en' : 'it', text = String(body.invite.text ?? '').trim();
+    if (text.length > 1000) return fail('Il messaggio è troppo lungo (massimo 1000 caratteri).');
+    if (text && !text.includes('[Link]')) return fail('Nel messaggio manca il link del check-in.');
+    await env.DB.prepare(`INSERT INTO checkin_settings (key, value, updated_by) VALUES ('invite', json_object(?1, ?2), ?3)
+      ON CONFLICT(key) DO UPDATE SET value=json_set(value, '$.' || ?1, ?2), updated_by=?3, updated_at=datetime('now')`).bind(lang, text, admin.id).run();
+    await audit(env, { actorId: admin.id, action: 'INVITE_TEXT_UPDATED', targetType: 'SETTINGS', details: { lang } });
+    return json({ success: true });
   }
 
   if (body.notifications) {
