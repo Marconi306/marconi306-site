@@ -1,4 +1,4 @@
-import { loadEmail } from './checkin-data.js';
+import { loadContact } from './checkin-data.js';
 import { emailGuest, emailOwner } from './checkin-email.js';
 import { issueToken } from './checkin-session.js';
 import { audit } from './security.js';
@@ -21,8 +21,9 @@ async function attempt(env, id, recipient, work) {
 
 export async function notifyGuest(env, registration, kind, origin) {
   if (!(await notificationSettings(env)).guestStatus) return 'OFF';
+  const { email: to, contactBy } = await loadContact(env, registration).catch(() => ({}));
+  if (!to && contactBy === 'NONE') return 'NONE'; // registrato dal link personale: nessun recapito da avvisare
   return attempt(env, registration.id, 'GUEST', async () => {
-    const to = await loadEmail(env, registration);
     if (!to) throw new Error('Indirizzo non disponibile');
     return emailGuest(env, { to, locale: registration.locale, kind, origin, token: await issueToken(env, registration.id, 'RESUME') });
   });

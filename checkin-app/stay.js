@@ -1,5 +1,5 @@
-import { h } from './dom.js?v=8e1190fc78';
-import { icon, ruleIcon, sectionIcon } from './icons.js?v=8e1190fc78';
+import { h } from './dom.js?v=d6570d03b5';
+import { icon, ruleIcon, sectionIcon } from './icons.js?v=d6570d03b5';
 import { qrMatrix } from './vendor/qr.js';
 
 // Pagina dell'ospite approvato: accesso (quando è aperto) e guida al soggiorno.
@@ -97,8 +97,8 @@ export function stayPage({ state, t, api, card, sessionTools, handleError }) {
   const showGuide = access.state !== 'ENDED';
   if (showGuide) {
     blocks.push(h('section', { class: 'card guide' }, h('h2', {}, t('stay.guide')), h('p', { class: 'intro' }, t('stay.guideText')),
-      access.sections.map(section => fold(text(section, 'title'), section.kind === 'ARRIVAL' ? 'pin' : sectionIcon(section.titleIt), section.items.map(entry))),
-      access.rules && fold(t('steps.rules'), 'book', h('div', { class: 'rules' }, access.rules.sections.map(section => h('article', {}, icon(ruleIcon(section.titleIt)), h('div', {}, h('h3', {}, text(section, 'title')), h('p', {}, text(section, 'text')))))))));
+      access.rules && fold(t('steps.rules'), 'book', h('div', { class: 'rules' }, access.rules.sections.map(section => h('article', {}, icon(ruleIcon(section.titleIt)), h('div', {}, h('h3', {}, text(section, 'title')), h('p', {}, text(section, 'text'))))))),
+      access.sections.map(section => fold(text(section, 'title'), section.kind === 'ARRIVAL' ? 'pin' : sectionIcon(section.titleIt), section.items.map(entry)))));
   }
   blocks.push(h('section', { class: 'card' }, h('h2', { class: 'with-icon' }, icon('chat', 'small'), t('stay.help')), h('p', { class: 'intro' }, t('stay.helpText')), contacts('', false), sessionTools()));
   return blocks;

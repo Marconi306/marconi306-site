@@ -1,6 +1,6 @@
 import { decryptJson } from './crypto.js';
 
-export const PRIVACY_VERSION = '2027-01.5';
+export const PRIVACY_VERSION = '2027-01.6';
 export const EDITABLE = ['DRAFT', 'CHANGES_REQUESTED'];
 export const guestContext = (id, position) => `guest:${id}:${position}`;
 export const contactContext = id => `contact:${id}`;
@@ -20,4 +20,3 @@ export async function loadGuests(env, id) {
 export async function loadContact(env, registration) {
   return { name: '', email: '', phone: '', contactBy: null, ...await decryptJson(env, registration.contact_enc, contactContext(registration.id)) };
 }
-export const loadEmail = async (env, registration) => (await loadContact(env, registration)).email;

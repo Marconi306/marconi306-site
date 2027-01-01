@@ -1,4 +1,5 @@
 import { fetchIcalRanges } from './booking.js';
+import { accessSettings } from './checkin-access.js';
 import { hmac, safeEqual } from './security.js';
 
 // Link personale: la firma vale solo per quelle date e, se indicata, per quella prenotazione, quindi chi trova la pagina pubblica non può sbloccare il codice da solo.
@@ -10,6 +11,9 @@ const readInvite = async (env, token, arrival, departure) => {
   const [signature, booking = ''] = String(token || '').split('.');
   return safeEqual(signature, await sign(env, arrival, departure, booking)) ? { booking } : null;
 };
+
+// Link valido per queste date e sblocco automatico attivo: nome e recapiti non si chiedono.
+export const isLinked = async (env, token, arrival, departure) => Boolean(token && await readInvite(env, token, String(arrival || ''), String(departure || ''))) && Boolean((await accessSettings(env)).automatic);
 
 // Le date risultano occupate da una prenotazione confermata, sul sito o nei calendari di Booking e Airbnb?
 export async function isBooked(env, arrival, departure, booking = '') {

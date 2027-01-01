@@ -1,9 +1,9 @@
 import { missingSides, parseStay } from '../../../checkin-app/validate.js';
 import { currentRules, EDITABLE, loadContact, loadGuests } from '../../_lib/checkin-data.js';
 import { accessSettings } from '../../_lib/checkin-access.js';
-import { approveAutomatically, MANUAL_REASONS } from '../../_lib/checkin-invite.js';
+import { approveAutomatically, isLinked, MANUAL_REASONS } from '../../_lib/checkin-invite.js';
 import { listDocuments } from '../../_lib/checkin-documents.js';
-import { currentRegistration } from '../../_lib/checkin-session.js';
+import { currentRegistration, extendSession } from '../../_lib/checkin-session.js';
 import { notifyGuest, notifyOwner } from '../../_lib/checkin-notify.js';
 import { audit, json } from '../../_lib/security.js';
 
@@ -16,7 +16,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   // Il server ricontrolla tutto: la pagina non fa fede.
   const contact = await loadContact(env, registration);
-  const stay = parseStay({ arrivalDate: registration.arrival_date, departureDate: registration.departure_date, guestsCount: registration.guests_count, ...contact, privacySeen: Boolean(registration.privacy_seen_at) });
+  const stay = parseStay({ arrivalDate: registration.arrival_date, departureDate: registration.departure_date, guestsCount: registration.guests_count, ...contact, privacySeen: Boolean(registration.privacy_seen_at) },
+    undefined, { linked: await isLinked(env, body.invite, registration.arrival_date, registration.departure_date) });
   if (Object.keys(stay.errors).length) return json({ code: 'INCOMPLETE', step: 'stay' }, { status: 422 });
   const guests = await loadGuests(env, id), documents = await listDocuments(env, id);
   for (let position = 1; position <= registration.guests_count; position += 1) {
@@ -39,5 +40,5 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   const origin = new URL(request.url).origin;
   waitUntil(Promise.all([notifyGuest(env, registration, automatic ? 'APPROVED' : 'SUBMITTED', origin), notifyOwner(env, registration, again, origin, automatic, MANUAL_REASONS[reason])]));
-  return json({ success: true });
+  return json({ success: true }, { headers: { 'Set-Cookie': await extendSession(request, env, registration.departure_date) } });
 }

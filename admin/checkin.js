@@ -44,6 +44,14 @@ function checkinNotice(message, isError = false) {
   clearTimeout(checkinNotice.timer); checkinNotice.timer = setTimeout(() => { box.hidden = true; }, 7000);
 }
 
+// Chi usa il link personale non scrive il nome: si prende dalla prenotazione, altrimenti si legge sul documento.
+function whoIs(item, names) {
+  if (names) return names;
+  if (item.status === 'DRAFT') return 'Ospite in compilazione';
+  if (item.status === 'CLOSED' || item.dataDeletedAt) return 'Dati eliminati';
+  const booking = item.bookingId && state.bookings.find(b => b.id === item.bookingId);
+  return booking ? guestName(booking) : 'Ospite: nome sul documento';
+}
 function renderCheckins() {
   $('#checkin-tabs').replaceChildren(...CHECKIN_FILTERS.map(([key, label, statuses]) => {
     const button = el('button', `tab ${key === checkin.filter ? 'on' : ''}`), n = checkin.items.filter(item => statuses.includes(item.status)).length;
@@ -57,7 +65,7 @@ function renderCheckins() {
   $('#checkin-list').replaceChildren(...shown.map(item => {
     const card = el('article', 'booking-card checkin-card'), who = el('div'), when = el('div'), next = el('div'), open = makeButton('Apri', 'secondary', () => openCheckin(item.id));
     const line = el('div', 'guest-line'); line.append(el('span', `status S-${item.status}`, CHECKIN_STATUS[item.status]));
-    who.append(line, el('h3', '', item.names.join(', ') || (item.status === 'DRAFT' ? 'Ospite in compilazione' : 'Dati eliminati')));
+    who.append(line, el('h3', '', whoIs(item, item.names.join(', '))));
     when.append(el('strong', '', `${date(item.arrivalDate)} → ${date(item.departureDate)}`), el('p', 'muted', plural(item.guestsCount || 0, 'ospite', 'ospiti')));
     next.append(el('p', 'muted', nextStepText(item)));
     open.setAttribute('aria-label', `Apri la registrazione di ${item.names.join(', ') || date(item.arrivalDate)}`);
@@ -113,7 +121,7 @@ async function checkinAction(button, r, action, extra = {}) {
   const result = await working(button, () => api(`${CHECKIN_API}registrations`, { method: 'POST', body: JSON.stringify({ id: r.id, action, ...extra }) }));
   if (!result) return;
   await Promise.all([openCheckin(r.id), loadCheckins()]);
-  if (result.email) checkinDialogNote(result.email === 'SENT' ? 'Fatto. L’ospite è stato avvisato via email.' : result.email === 'OFF' ? 'Fatto. Le email all’ospite sono disattivate: avvisalo tu.' : 'Fatto, ma l’email all’ospite non è partita: avvisalo tu.', result.email === 'FAILED');
+  if (result.email) checkinDialogNote(result.email === 'SENT' ? 'Fatto. L’ospite è stato avvisato via email.' : result.email === 'NONE' ? 'Fatto. L’ospite non ha lasciato recapiti: avvisalo tu nella chat in cui gli hai mandato il link.' : result.email === 'OFF' ? 'Fatto. Le email all’ospite sono disattivate: avvisalo tu.' : 'Fatto, ma l’email all’ospite non è partita: avvisalo tu.', result.email === 'FAILED');
 }
 function checkinDialogNote(message, isError) { $('#checkin-content').prepend(el('p', `notice ${isError ? 'bad' : ''}`, message)); checkinDialog.scrollTop = 0; }
 
@@ -158,7 +166,7 @@ async function openCheckin(id) {
   if (live && r.overlapping) nodes.push(el('p', 'notice bad', 'Attenzione: esiste un’altra registrazione per date sovrapposte.'));
   if (r.booking && r.booking.status !== 'CONFIRMED') nodes.push(el('p', 'notice bad', 'Attenzione: la prenotazione collegata non è più confermata.'));
   nodes.push(messageBlock(r));
-  nodes.push(facts([['Soggiorno', `${date(r.arrivalDate)} → ${date(r.departureDate)}`], ['Ospiti', r.guestsCount], ['Email', r.email], ...(r.phone ? [['Cellulare', `${r.phone} · ${CONTACT_LABEL[r.contactBy]}`]] : []), ['Lingua', r.locale === 'en' ? 'Inglese' : 'Italiano'],
+  nodes.push(facts([['Soggiorno', `${date(r.arrivalDate)} → ${date(r.departureDate)}`], ['Ospiti', r.guestsCount], ['Email', r.contactBy === 'NONE' ? 'Non richiesta' : r.email], ...(r.phone ? [['Cellulare', `${r.phone} · ${CONTACT_LABEL[r.contactBy]}`]] : []), ['Lingua', r.locale === 'en' ? 'Inglese' : 'Italiano'],
     ['Inviata', dateTime(r.submittedAt)], ['Regolamento', r.rulesVersion ? `Versione ${r.rulesVersion}, accettato ${dateTime(r.rulesAcceptedAt)}` : '—'],
     ...(r.reviewedAt ? [['Ultima decisione', `${r.reviewedBy || 'Automatica'} · ${dateTime(r.reviewedAt)}`]] : []), ...(r.receipt ? [['Alloggiati Web', `${r.receipt} · ${dateTime(r.receiptAt)}`]] : [])]));
   if (r.message) nodes.push(block('Messaggio inviato all’ospite', el('div', 'notes', r.message)));
@@ -172,7 +180,7 @@ async function openCheckin(id) {
   if (live) nodes.push(bookingBlock(r));
   if (r.status === 'APPROVED') nodes.push(arrivalBlock(r), accessBlock(r));
   nodes.push(decisionBlock(r), fold('Storia di questa registrazione', historyList(r.id)));
-  showCheckinDialog('SELF CHECK-IN', names || 'Registrazione', ...nodes);
+  showCheckinDialog('SELF CHECK-IN', whoIs(r, names), ...nodes);
 }
 
 function bookingBlock(r) {

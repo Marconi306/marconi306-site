@@ -25,13 +25,16 @@ export function cleanPhone(value) {
   return /^3\d{8,9}$/.test(digits) ? `+39${digits}` : digits.slice(0, 20);
 }
 
-export function parseStay(input, today = todayInRome()) {
+// Con il link personale («linked») nome e recapiti non servono: lo sblocco è immediato e il nome è sul documento.
+export function parseStay(input, today = todayInRome(), { linked = false } = {}) {
   const value = {
     arrivalDate: String(input?.arrivalDate || ''), departureDate: String(input?.departureDate || ''),
     guestsCount: Number(input?.guestsCount), name: clean(input?.name, 100), email: clean(input?.email, 160).toLowerCase(),
     contactBy: CONTACT_BY.includes(input?.contactBy) ? input.contactBy : 'EMAIL', phone: cleanPhone(input?.phone)
   };
   if (value.contactBy === 'EMAIL') value.phone = ''; // non serve: non si conserva
+  const anonymous = linked && !value.name && !value.email;
+  if (anonymous) { value.contactBy = 'NONE'; value.phone = ''; }
   const errors = {};
   if (!isDate(value.arrivalDate)) errors.arrivalDate = 'REQUIRED';
   else if (value.arrivalDate < shiftDate(today, -1)) errors.arrivalDate = 'ARRIVAL_PAST';
@@ -40,9 +43,9 @@ export function parseStay(input, today = todayInRome()) {
   else if (!errors.arrivalDate && value.departureDate <= value.arrivalDate) errors.departureDate = 'DEPARTURE_ORDER';
   else if (!errors.arrivalDate && value.departureDate > shiftDate(value.arrivalDate, MAX_NIGHTS)) errors.departureDate = 'STAY_TOO_LONG';
   if (![1, 2].includes(value.guestsCount)) errors.guestsCount = 'REQUIRED';
-  if (!/\p{L}/u.test(value.name)) errors.name = 'REQUIRED';
-  if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(value.email)) errors.email = 'EMAIL_INVALID';
-  if (value.contactBy !== 'EMAIL' && !/^\+[1-9]\d{7,14}$/.test(value.phone)) errors.phone = value.phone && !value.phone.startsWith('+') ? 'PHONE_PREFIX' : 'PHONE_INVALID';
+  if (!anonymous && !/\p{L}/u.test(value.name)) errors.name = 'REQUIRED';
+  if (!anonymous && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(value.email)) errors.email = 'EMAIL_INVALID';
+  if (!['EMAIL', 'NONE'].includes(value.contactBy) && !/^\+[1-9]\d{7,14}$/.test(value.phone)) errors.phone = value.phone && !value.phone.startsWith('+') ? 'PHONE_PREFIX' : 'PHONE_INVALID';
   if (input?.privacySeen !== true) errors.privacySeen = 'PRIVACY_REQUIRED';
   return { value, errors };
 }

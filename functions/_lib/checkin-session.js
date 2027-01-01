@@ -13,8 +13,15 @@ export async function issueToken(env, registrationId, kind) {
 }
 
 // Lax: la sessione deve valere anche quando l'ospite apre il link da email o WhatsApp.
-export function guestCookie(request, token) {
-  return cookie(request, GUEST_COOKIE, token, token ? SESSION_SECONDS : 0, 'Lax');
+export function guestCookie(request, token, seconds = SESSION_SECONDS) {
+  return cookie(request, GUEST_COOKIE, token, token ? seconds : 0, 'Lax');
+}
+
+// Dopo l'invio il telefono resta collegato fino a fine soggiorno, anche se ci si registra mesi prima.
+export async function extendSession(request, env, departure) {
+  const token = readCookie(request, GUEST_COOKIE), seconds = Math.max(SESSION_SECONDS, Math.round((Date.parse(departure) - Date.now()) / 1000) + 3 * 24 * 60 * 60);
+  await env.DB.prepare("UPDATE checkin_tokens SET expires_at=?2 WHERE token_hash=?1 AND kind='SESSION' AND revoked_at IS NULL").bind(await sha256(token), sqlTime(seconds)).run();
+  return guestCookie(request, token, seconds);
 }
 
 // La registrazione si ricava solo dal cookie: nessun codice o ID passa dall'indirizzo.

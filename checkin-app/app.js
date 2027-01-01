@@ -1,9 +1,9 @@
-import { documentBox, emptyGuest, forget, savedGuest } from './documents.js?v=8e1190fc78';
-import { h } from './dom.js?v=8e1190fc78';
-import { texts } from './i18n.js?v=8e1190fc78';
-import { icon, ruleIcon } from './icons.js?v=8e1190fc78';
-import { stayPage } from './stay.js?v=8e1190fc78';
-import { missingSides, parseStay, shiftDate, todayInRome } from './validate.js?v=8e1190fc78';
+import { documentBox, emptyGuest, forget, savedGuest } from './documents.js?v=d6570d03b5';
+import { h } from './dom.js?v=d6570d03b5';
+import { texts } from './i18n.js?v=d6570d03b5';
+import { icon, ruleIcon } from './icons.js?v=d6570d03b5';
+import { stayPage } from './stay.js?v=d6570d03b5';
+import { missingSides, parseStay, shiftDate, todayInRome } from './validate.js?v=d6570d03b5';
 
 const WHATSAPP = 'https://wa.me/393278562974';
 const root = document.getElementById('app');
@@ -113,6 +113,8 @@ function handleError(error) {
     state.registration = null; state.editing = false; state.access = null; state.code = null;
     return redraw([errorText(error.code), 'error']);
   }
+  // Il server non riconosce il link per queste date: servono nome e recapiti.
+  if (error.code === 'VALIDATION' && error.data?.errors?.email) { state.askContact = true; return showProblems(error.data.errors); }
   if (error.code === 'NOT_EDITABLE') { state.editing = false; return reload().then(() => redraw(), showError); }
   if (error.code === 'RULES_CHANGED') { state.rules = error.data.rules; state.form.rules = false; return redraw([errorText(error.code), 'error']); }
   if (!error.code) console.error(error);
@@ -134,7 +136,7 @@ function card(title, intro, ...content) {
 
 function sessionTools() {
   return h('div', { class: 'tools' }, h('button', { type: 'button', class: 'link', onclick: async () => {
-    if (!confirm(t('leaveConfirm'))) return;
+    if (!confirm(t(state.registration?.contactBy === 'NONE' ? 'leaveConfirmLink' : 'leaveConfirm'))) return;
     try { await api('session', 'DELETE'); forget(state.form.guests); state.form = newForm(); state.editing = false; state.access = null; state.code = null; state.registration = null; redraw(); } catch (error) { handleError(error); }
   } }, t('leave')));
 }
@@ -164,11 +166,13 @@ function showRules() {
   sheet.showModal();
 }
 
-const stayOf = form => ({ ...form, contactBy: !form.phone.trim() ? 'EMAIL' : form.sms ? 'SMS' : 'WHATSAPP' });
+// Chi apre il link personale e non cambia le date non deve lasciare nome e recapiti.
+const linked = form => Boolean(invite) && !state.askContact && !state.registration?.email && form.arrivalDate === invite.arrivalDate && form.departureDate === invite.departureDate;
+const stayOf = form => linked(form) ? { ...form, name: '', email: '', phone: '' } : ({ ...form, contactBy: !form.phone.trim() ? 'EMAIL' : form.sms ? 'SMS' : 'WHATSAPP' });
 const docTypeOf = guest => guest.passport ? 'PASSPORT' : 'ID_CARD'; // ID_CARD: qualsiasi documento con due facciate
 
 function problems(form) {
-  const errors = parseStay(stayOf(form)).errors;
+  const errors = parseStay(stayOf(form), undefined, { linked: linked(form) }).errors;
   form.guests.slice(0, form.guestsCount).forEach((guest, i) => {
     const missing = missingSides(docTypeOf(guest), Object.keys(guest.sides));
     if (missing.length) errors[`guest${i + 1}`] = missing;
@@ -179,7 +183,7 @@ function problems(form) {
 
 async function send(form, button) {
   if (!state.registration) await api('session', 'POST', { locale: state.locale }).then(data => { state.registration = data.registration; });
-  await api('registration', 'PUT', { stay: stayOf(form), locale: state.locale });
+  await api('registration', 'PUT', { stay: stayOf(form), locale: state.locale, invite: invite?.token });
   const guests = form.guests.slice(0, form.guestsCount), waiting = guests.flatMap((guest, i) => Object.entries(guest.sides).filter(([, item]) => !item.sent).map(([side, item]) => [i + 1, side, item]));
   for (const [i, guest] of guests.entries()) await api('registration', 'PUT', { guest: { position: i + 1, docType: docTypeOf(guest) } });
   for (const [n, [position, side, item]] of waiting.entries()) {
@@ -196,38 +200,48 @@ async function send(form, button) {
   redraw();
 }
 
+function showProblems(found) {
+  root.replaceChildren(...formPage(found));
+  const bad = root.querySelector('.has-error');
+  if (!bad) return;
+  bad.scrollIntoView({ block: 'center' });
+  bad.tabIndex = -1; // si porta l'attenzione sull'errore senza aprire la tastiera del telefono
+  bad.focus({ preventScroll: true });
+}
+
 function formPage(errors = {}) {
   const form = state.form, today = todayInRome(), input = (name, props) => h('input', { maxLength: 160, value: form[name], oninput: event => { form[name] = event.target.value; }, ...props });
-  const departure = input('departureDate', { type: 'date', min: form.arrivalDate ? shiftDate(form.arrivalDate, 1) : today });
-  const arrival = input('arrivalDate', { type: 'date', min: shiftDate(today, -1), oninput: event => { form.arrivalDate = event.target.value; if (form.arrivalDate) departure.min = shiftDate(form.arrivalDate, 1); } });
+  const departure = input('departureDate', { type: 'date', min: form.arrivalDate ? shiftDate(form.arrivalDate, 1) : today, oninput: event => { form.departureDate = event.target.value; reach(); } });
+  const arrival = input('arrivalDate', { type: 'date', min: shiftDate(today, -1), oninput: event => { form.arrivalDate = event.target.value; if (form.arrivalDate) departure.min = shiftDate(form.arrivalDate, 1); reach(); } });
   const boxes = form.guests.map((guest, i) => documentBox({ guest, position: i + 1, t, missing: errors[`guest${i + 1}`], onError: handleError }));
   const people = () => { boxes[1].hidden = form.guestsCount === 1; };
   people();
   const sms = h('label', { class: 'mini', hidden: !form.phone.trim() }, h('input', { type: 'checkbox', checked: form.sms, onchange: event => { form.sms = event.target.checked; } }), h('span', {}, t('sms')));
   const phone = input('phone', { type: 'tel', autocomplete: 'tel', inputMode: 'tel', maxLength: 24, oninput: event => { form.phone = event.target.value; sms.hidden = !form.phone.trim(); } });
   const link = (text, props) => h(props.href ? 'a' : 'button', { class: 'inline-link', ...props }, text);
+  const contact = h('section', { class: 'contact' }, h('h2', {}, t('contactTitle')),
+    field('name', t('name'), input('name', { type: 'text', autocomplete: 'name', autocapitalize: 'words', maxLength: 100 }), { error: errors.name }),
+    h('div', { class: 'grid' }, field('email', t('email'), input('email', { type: 'email', autocomplete: 'email', inputMode: 'email' }), { error: errors.email }), field('phone', t('phone'), phone, { hint: t('phoneHint'), error: errors.phone })), sms);
+  const again = state.registration ? sessionTools() : recover();
+  // Se si cambiano le date del link, lo sblocco non è più immediato e i recapiti tornano necessari.
+  const reach = () => { contact.hidden = linked(form); if (!state.registration) again.hidden = contact.hidden; };
+  reach();
   const page = card(t('formTitle'), t('formText'),
     state.registration?.message && h('blockquote', {}, h('strong', {}, t('message')), h('p', {}, state.registration.message)),
     h('div', { class: 'grid two' }, field('arrivalDate', t('arrival'), arrival, { error: errors.arrivalDate }), field('departureDate', t('departure'), departure, { error: errors.departureDate })),
     invite && h('p', { class: 'dates-note' }, t('datesNote')),
     choices('guestsCount', [[1, t('one')], [2, t('two')]], form.guestsCount, value => { form.guestsCount = value; people(); }, t('guestsCount')),
     boxes,
-    h('section', { class: 'contact' }, h('h2', {}, t('contactTitle')),
-      field('name', t('name'), input('name', { type: 'text', autocomplete: 'name', autocapitalize: 'words', maxLength: 100 }), { error: errors.name }),
-      h('div', { class: 'grid' }, field('email', t('email'), input('email', { type: 'email', autocomplete: 'email', inputMode: 'email' }), { error: errors.email }), field('phone', t('phone'), phone, { hint: t('phoneHint'), error: errors.phone })), sms),
+    contact,
     h('div', { class: 'agree' },
       check('privacySeen', form.privacySeen, value => { form.privacySeen = value; }, [t('privacyLabel'), link(t('privacyLink'), { href: `/privacy-check-in${state.locale === 'en' ? '#en' : ''}`, target: '_blank', rel: 'noopener' })], errors.privacySeen),
       check('rules', form.rules, value => { form.rules = value; }, [t('rulesLabel'), link(t('rulesLink'), { type: 'button', onclick: showRules })], errors.rules)),
     h('button', { type: 'button', class: 'btn primary send', onclick: event => {
       const button = event.currentTarget, found = problems(form);
       if (!Object.keys(found).length) return busy(button, t('sending'), () => send(form, button));
-      root.replaceChildren(...formPage(found));
-      const bad = root.querySelector('.has-error');
-      bad.scrollIntoView({ block: 'center' });
-      bad.tabIndex = -1; // si porta l'attenzione sull'errore senza aprire la tastiera del telefono
-      bad.focus({ preventScroll: true });
+      showProblems(found);
     } }, t('send')));
-  return [page, state.registration ? sessionTools() : recover()];
+  return [page, again];
 }
 
 const showDate = iso => new Intl.DateTimeFormat(state.locale === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));

@@ -1,5 +1,6 @@
 import { DOC_TYPES, parseGuest, parseStay } from '../../../checkin-app/validate.js';
 import { contactContext, currentRules, EDITABLE, guestContext, loadContact, loadGuests, PRIVACY_VERSION } from '../../_lib/checkin-data.js';
+import { isLinked } from '../../_lib/checkin-invite.js';
 import { listDocuments, removeDocuments } from '../../_lib/checkin-documents.js';
 import { currentRegistration, publicView } from '../../_lib/checkin-session.js';
 import { encryptJson } from '../../_lib/crypto.js';
@@ -33,13 +34,13 @@ export async function onRequestPut({ request, env }) {
   const guard = "status IN ('DRAFT','CHANGES_REQUESTED')";
 
   if (body.stay) {
-    const { value, errors } = parseStay(body.stay);
+    const { value, errors } = parseStay(body.stay, undefined, { linked: await isLinked(env, body.invite, body.stay.arrivalDate, body.stay.departureDate) });
     if (Object.keys(errors).length) return json({ errors, code: 'VALIDATION' }, { status: 422 });
     const statements = [
       env.DB.prepare(`UPDATE checkin_registrations SET arrival_date=?2, departure_date=?3, guests_count=?4, contact_enc=?5, email_hash=?6, locale=?7,
         privacy_version=?8, privacy_seen_at=CASE WHEN privacy_version=?8 THEN privacy_seen_at ELSE datetime('now') END, updated_at=datetime('now') WHERE id=?1 AND ${guard}`)
         .bind(id, value.arrivalDate, value.departureDate, value.guestsCount, await encryptJson(env, { name: value.name, email: value.email, phone: value.phone, contactBy: value.contactBy }, contactContext(id)),
-          await hmac(env.AUTH_PEPPER, `email:${value.email}`), body.locale === 'en' ? 'en' : 'it', PRIVACY_VERSION)
+          value.email ? await hmac(env.AUTH_PEPPER, `email:${value.email}`) : null, body.locale === 'en' ? 'en' : 'it', PRIVACY_VERSION)
     ];
     if (value.guestsCount === 1) await removeDocuments(env, id, 2);
     if (value.guestsCount === 1) statements.push(env.DB.prepare('DELETE FROM checkin_guests WHERE registration_id=?1 AND position=2').bind(id));

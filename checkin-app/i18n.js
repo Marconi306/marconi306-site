@@ -19,7 +19,7 @@ export const texts = {
       both: 'Questa pagina contiene fronte e retro', auto: 'Automatico', whole: 'Tutta l’immagine', rotate: 'Ruota', crop: 'Ritaglia', tooSmall: 'L’area scelta è troppo piccola per essere leggibile.',
       preview: 'Anteprima del documento', check: 'Il testo si legge bene?', blurred: 'La foto sembra sfocata. Se il testo non si legge, ripetila.', edit: 'Modifica ritaglio', retake: 'Ripeti', other: 'Annulla', use: 'Usa questa immagine'
     },
-    leave: 'Esci da questo dispositivo', leaveConfirm: 'Vuoi uscire? Per rientrare ti servirà il link via email.',
+    leave: 'Esci da questo dispositivo', leaveConfirm: 'Vuoi uscire? Per rientrare ti servirà il link via email.', leaveConfirmLink: 'Vuoi uscire? Da questo dispositivo non vedrai più le istruzioni per entrare: per riaverle dovrai scriverci su WhatsApp.',
     status: {
       SUBMITTED: ['Registrazione ricevuta', 'Grazie, hai fatto tutto! Ora ci pensiamo noi.'],
       APPROVED: ['Tutto pronto', 'La tua registrazione è approvata. Qui troverai le istruzioni per entrare.'],
@@ -42,14 +42,14 @@ export const texts = {
     },
     timeline: ['Registrazione inviata', 'Verifica in corso', 'Ti avvisiamo noi', 'Il tuo arrivo'],
     timelineText: ['Abbiamo ricevuto i tuoi documenti.', 'Stiamo controllando che sia tutto a posto.', '', 'Qui troverai le istruzioni per entrare.'],
-    notify: { WHATSAPP: 'Ti scriveremo su WhatsApp e via email.', SMS: 'Ti scriveremo via SMS e via email.', EMAIL: 'Ti scriveremo via email.' },
+    notify: { WHATSAPP: 'Ti scriveremo su WhatsApp e via email.', SMS: 'Ti scriveremo via SMS e via email.', EMAIL: 'Ti scriveremo via email.', NONE: 'Ti scriveremo dove ti abbiamo mandato il link. Questa pagina si aggiorna da sola.' },
     message: 'Messaggio da Marconi306', fix: 'Completa la registrazione', refresh: 'Aggiorna lo stato', help: 'Serve aiuto? Scrivici su WhatsApp',
     errors: {
       REQUIRED: 'Campo obbligatorio.', ARRIVAL_PAST: 'La data di arrivo è già passata.', DATE_TOO_FAR: 'La data è troppo lontana.', DEPARTURE_ORDER: 'La partenza deve essere dopo l’arrivo.',
       STAY_TOO_LONG: 'Il soggiorno non può superare 90 notti.', EMAIL_INVALID: 'Controlla l’indirizzo email.', PHONE_INVALID: 'Controlla il numero di cellulare.', PHONE_PREFIX: 'Aggiungi il prefisso internazionale, per esempio +39.', PRIVACY_REQUIRED: 'Leggi l’informativa e spunta la casella.',
       RULES_REQUIRED: 'Per continuare è necessario accettare il regolamento.', RULES_CHANGED: 'Il regolamento è stato aggiornato: leggilo e accettalo di nuovo.',
       FILE_TYPE: 'Formato non supportato. Usa JPG, PNG, HEIC o PDF.', FILE_TOO_BIG: 'Il file è troppo grande.', FILE_UNREADABLE: 'Non riusciamo ad aprire questo file. Prova con una foto.', HEIC_FAILED: 'Non riusciamo a convertire questa foto HEIC. Prova a scattarla da qui o usa un JPG.', PDF_LOCKED: 'Il PDF è protetto da password.', PDF_PAGES: 'Il PDF ha troppe pagine: carica solo il documento.', IMAGE_SIZE: 'L’immagine è troppo piccola per essere leggibile.',
-      SESSION_EXPIRED: 'La sessione è scaduta. Richiedi un nuovo link via email.', RESUME_INVALID: 'Questo link è scaduto o è già stato usato. Puoi richiederne un altro qui sotto.',
+      SESSION_EXPIRED: 'La sessione è scaduta. Richiedi un nuovo link via email o scrivici su WhatsApp.', RESUME_INVALID: 'Questo link è scaduto o è già stato usato. Puoi richiederne un altro qui sotto.',
       RATE_LIMITED: 'Troppi tentativi. Riprova più tardi.', INCOMPLETE: 'Manca ancora qualche informazione: controlla la pagina.', NETWORK: 'Connessione assente o instabile. Riprova.', GENERIC: 'Qualcosa non ha funzionato. Riprova.'
     }
   },
@@ -73,7 +73,7 @@ export const texts = {
       both: 'This page contains front and back', auto: 'Automatic', whole: 'Whole image', rotate: 'Rotate', crop: 'Crop', tooSmall: 'The selected area is too small to be readable.',
       preview: 'Document preview', check: 'Is the text easy to read?', blurred: 'The photo looks blurred. If the text is not readable, please retake it.', edit: 'Edit crop', retake: 'Retake', other: 'Cancel', use: 'Use this image'
     },
-    leave: 'Sign out of this device', leaveConfirm: 'Sign out? You will need the email link to come back.',
+    leave: 'Sign out of this device', leaveConfirm: 'Sign out? You will need the email link to come back.', leaveConfirmLink: 'Sign out? You will no longer see your entry instructions on this device: to get them back you will need to message us on WhatsApp.',
     status: {
       SUBMITTED: ['Registration received', 'Thank you, you are all done! We will take it from here.'],
       APPROVED: ['All set', 'Your registration is approved. Your entry instructions will appear here.'],
@@ -96,14 +96,14 @@ export const texts = {
     },
     timeline: ['Registration sent', 'Being checked', 'We will let you know', 'Your arrival'],
     timelineText: ['We have received your documents.', 'We are making sure everything is in order.', '', 'Your entry instructions will appear here.'],
-    notify: { WHATSAPP: 'We will write to you on WhatsApp and by email.', SMS: 'We will write to you by text message and email.', EMAIL: 'We will write to you by email.' },
+    notify: { WHATSAPP: 'We will write to you on WhatsApp and by email.', SMS: 'We will write to you by text message and email.', EMAIL: 'We will write to you by email.', NONE: 'We will write to you where we sent you the link. This page updates by itself.' },
     message: 'Message from Marconi306', fix: 'Complete registration', refresh: 'Refresh status', help: 'Need help? Message us on WhatsApp',
     errors: {
       REQUIRED: 'This field is required.', ARRIVAL_PAST: 'The arrival date has already passed.', DATE_TOO_FAR: 'This date is too far ahead.', DEPARTURE_ORDER: 'Departure must be after arrival.',
       STAY_TOO_LONG: 'Stays cannot exceed 90 nights.', EMAIL_INVALID: 'Please check the email address.', PHONE_INVALID: 'Please check the mobile number.', PHONE_PREFIX: 'Add the country code, for example +44.', PRIVACY_REQUIRED: 'Please read the notice and tick the box.',
       RULES_REQUIRED: 'You need to accept the house rules to continue.', RULES_CHANGED: 'The house rules have been updated: please read and accept them again.',
       FILE_TYPE: 'Unsupported format. Use JPG, PNG, HEIC or PDF.', FILE_TOO_BIG: 'The file is too large.', FILE_UNREADABLE: 'We cannot open this file. Try taking a photo.', HEIC_FAILED: 'We cannot convert this HEIC photo. Try taking it from here or use a JPG.', PDF_LOCKED: 'The PDF is password protected.', PDF_PAGES: 'The PDF has too many pages: upload only the document.', IMAGE_SIZE: 'The image is too small to be readable.',
-      SESSION_EXPIRED: 'Your session has expired. Request a new link by email.', RESUME_INVALID: 'This link has expired or has already been used. You can request a new one below.',
+      SESSION_EXPIRED: 'Your session has expired. Request a new link by email or message us on WhatsApp.', RESUME_INVALID: 'This link has expired or has already been used. You can request a new one below.',
       RATE_LIMITED: 'Too many attempts. Please try again later.', INCOMPLETE: 'Some information is still missing: please check the page.', NETWORK: 'No connection or unstable network. Please try again.', GENERIC: 'Something went wrong. Please try again.'
     }
   }
