@@ -1,6 +1,6 @@
 import { decryptJson } from './crypto.js';
 
-export const PRIVACY_VERSION = '2027-01.4';
+export const PRIVACY_VERSION = '2027-01.5';
 export const EDITABLE = ['DRAFT', 'CHANGES_REQUESTED'];
 export const guestContext = (id, position) => `guest:${id}:${position}`;
 export const contactContext = id => `contact:${id}`;

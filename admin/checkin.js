@@ -345,7 +345,7 @@ async function openInvite(booking = null) {
     let next = `${location.origin}/check-in`, note = 'Scegli le date: con il link personale l’ospite riceve le istruzioni senza aspettare. Senza date il link è quello generico e la registrazione va approvata da te.';
     if (a && d) {
       buttons.forEach(button => { button.disabled = true; });
-      try { const result = await api(`${CHECKIN_API}invite?${new URLSearchParams({ arrival: a, departure: d, booking: which.value })}`); next = result.link; note = result.booked ? 'Link personale per queste date: dopo l’invio dei documenti si sblocca tutto da solo.' : 'Attenzione: per queste date non risulta una prenotazione, né sul sito né su Booking o Airbnb. La registrazione andrà approvata da te.'; }
+      try { const result = await api(`${CHECKIN_API}invite?${new URLSearchParams({ arrival: a, departure: d, booking: which.value })}`); next = result.link; note = result.booked ? 'Link personale per queste date: dopo l’invio dei documenti si sblocca tutto da solo.' : 'Link personale: dopo l’invio dei documenti si sblocca tutto da solo. Attenzione però: per queste date non risulta una prenotazione, né sul sito né su Booking o Airbnb. Controlla che siano giuste.'; }
       catch (error) { note = error.message; }
       if (turn !== request) return;
       buttons.forEach(button => { button.disabled = false; });

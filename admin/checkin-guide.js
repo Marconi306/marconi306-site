@@ -79,7 +79,7 @@ async function openAccess() {
   form.append(...[a.codeKnownBy > 0 && el('p', 'notice bad', `${plural(a.codeKnownBy, 'ospite già partito conosce', 'ospiti già partiti conoscono')} il codice attuale: ti conviene cambiarlo sulla cassetta e qui.`)].filter(Boolean),
     current, reveal, labelled('Codice della cassetta', code), pair(labelled('Nome della rete Wi-Fi', wifiName), labelled('Password Wi-Fi', wifiPassword)),
     pair(labelled('Istruzioni visibili dalle (giorno di arrivo)', opens), labelled('Istruzioni visibili fino alle (giorno di partenza)', closes)), automaticRow,
-    el('p', 'muted', 'Vale per chi usa il link personale di «Invia link» e ha date prenotate. Il riconoscimento dal vivo dell’ospite resta un obbligo di legge: fallo dalla telecamera quando arriva. Se togli la spunta, il codice compare solo dopo la tua approvazione e il riconoscimento.'), actions);
+    el('p', 'muted', 'Vale per chi usa il link personale creato con «Invia link», senza cambiare le date. Il riconoscimento dal vivo dell’ospite resta un obbligo di legge: fallo dalla telecamera quando arriva. Se togli la spunta, il codice compare solo dopo la tua approvazione e il riconoscimento.'), actions);
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const values = { ...Object.fromEntries([code, wifiName, wifiPassword, opens, closes].map(field => [field.name, field.value])), automatic: automatic.checked };

@@ -11,7 +11,7 @@ const readInvite = async (env, token, arrival, departure) => {
   return safeEqual(signature, await sign(env, arrival, departure, booking)) ? { booking } : null;
 };
 
-// Le date devono risultare occupate da una prenotazione confermata, sul sito o nei calendari di Booking e Airbnb.
+// Le date risultano occupate da una prenotazione confermata, sul sito o nei calendari di Booking e Airbnb?
 export async function isBooked(env, arrival, departure, booking = '') {
   const direct = await env.DB.prepare("SELECT id FROM bookings WHERE status='CONFIRMED' AND coalesce(source,'ONLINE')<>'BLOCK' AND start_date=?1 AND end_date=?2 AND (?3='' OR id=?3)").bind(arrival, departure, booking).first();
   if (direct || booking) return Boolean(direct); // prenotazione annullata o spostata: il suo link non vale più
@@ -23,16 +23,16 @@ export async function isBooked(env, arrival, departure, booking = '') {
 export const MANUAL_REASONS = {
   NO_LINK: 'L’ospite ha aperto la pagina senza il link personale.',
   LINK_DATES: 'Le date inviate sono diverse da quelle del link personale.',
-  NOT_BOOKED: 'Per queste date non risulta una prenotazione confermata, oppure i calendari di Booking e Airbnb non rispondevano.',
+  NOT_BOOKED: 'La prenotazione collegata al link è stata annullata o spostata.',
   OVERLAP: 'C’è già un’altra registrazione per le stesse date.'
 };
 
-// Approvazione senza attesa: link valido, date prenotate e nessun'altra registrazione per lo stesso periodo. Restituisce il motivo se non è possibile, altrimenti null.
+// Approvazione senza attesa: basta il link creato dai proprietari, senza altre registrazioni per lo stesso periodo. Se il link è di una prenotazione, questa deve essere ancora confermata. Restituisce il motivo se non è possibile, altrimenti null.
 export async function approveAutomatically(env, registration, token) {
   const { id, arrival_date: arrival, departure_date: departure } = registration;
   const invite = await readInvite(env, token, arrival, departure);
   if (!invite) return token ? 'LINK_DATES' : 'NO_LINK';
-  if (!await isBooked(env, arrival, departure, invite.booking)) return 'NOT_BOOKED';
+  if (invite.booking && !await isBooked(env, arrival, departure, invite.booking)) return 'NOT_BOOKED';
   const approved = await env.DB.prepare(`UPDATE checkin_registrations SET status='APPROVED', reviewed_at=datetime('now'), reviewed_by=NULL, updated_at=datetime('now')
     WHERE id=?1 AND status='SUBMITTED' AND NOT EXISTS (SELECT 1 FROM checkin_registrations o WHERE o.id<>?1 AND o.status IN ('SUBMITTED','CHANGES_REQUESTED','APPROVED') AND o.arrival_date<?3 AND o.departure_date>?2) RETURNING id`)
     .bind(id, arrival, departure).first();
