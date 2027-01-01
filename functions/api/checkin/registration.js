@@ -14,6 +14,7 @@ export async function onRequestGet({ request, env }) {
   const view = { ...publicView(registration), contactBy: contact.contactBy, message: registration.review_message, submittedAt: registration.submitted_at };
   // Dopo l'invio i dati personali non tornano più al dispositivo.
   if (EDITABLE.includes(registration.status)) {
+    view.name = contact.name;
     view.email = contact.email;
     view.phone = contact.phone;
     view.privacySeen = Boolean(registration.privacy_seen_at);
@@ -37,7 +38,7 @@ export async function onRequestPut({ request, env }) {
     const statements = [
       env.DB.prepare(`UPDATE checkin_registrations SET arrival_date=?2, departure_date=?3, guests_count=?4, contact_enc=?5, email_hash=?6, locale=?7,
         privacy_version=?8, privacy_seen_at=CASE WHEN privacy_version=?8 THEN privacy_seen_at ELSE datetime('now') END, updated_at=datetime('now') WHERE id=?1 AND ${guard}`)
-        .bind(id, value.arrivalDate, value.departureDate, value.guestsCount, await encryptJson(env, { email: value.email, phone: value.phone, contactBy: value.contactBy }, contactContext(id)),
+        .bind(id, value.arrivalDate, value.departureDate, value.guestsCount, await encryptJson(env, { name: value.name, email: value.email, phone: value.phone, contactBy: value.contactBy }, contactContext(id)),
           await hmac(env.AUTH_PEPPER, `email:${value.email}`), body.locale === 'en' ? 'en' : 'it', PRIVACY_VERSION)
     ];
     if (value.guestsCount === 1) await removeDocuments(env, id, 2);

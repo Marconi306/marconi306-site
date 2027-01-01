@@ -1,4 +1,4 @@
-import { missingSides, parseGuest, parseStay } from '../../../checkin-app/validate.js';
+import { missingSides, parseStay } from '../../../checkin-app/validate.js';
 import { currentRules, EDITABLE, loadContact, loadGuests } from '../../_lib/checkin-data.js';
 import { listDocuments } from '../../_lib/checkin-documents.js';
 import { currentRegistration } from '../../_lib/checkin-session.js';
@@ -20,7 +20,6 @@ export async function onRequestPost({ request, env, waitUntil }) {
   for (let position = 1; position <= registration.guests_count; position += 1) {
     const guest = guests.find(item => item.position === position);
     if (missingSides(guest?.docType, documents.filter(item => item.position === position).map(item => item.side)).length) return json({ code: 'INCOMPLETE', step: 'documents' }, { status: 422 });
-    if (!guest.data || Object.keys(parseGuest(guest.data).errors).length) return json({ code: 'INCOMPLETE', step: 'guests' }, { status: 422 });
   }
   const rules = await currentRules(env);
   if (body.acceptRules !== true) return json({ code: 'INCOMPLETE', step: 'rules' }, { status: 422 });

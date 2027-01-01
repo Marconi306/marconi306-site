@@ -1,21 +1,16 @@
 export const texts = {
   it: {
     title: 'Self check-in', langName: 'Italiano',
-    welcomeTitle: 'Benvenuto a Marconi306', welcomeText: 'Completa la registrazione prima dell’arrivo: bastano pochi minuti e un documento d’identità per ogni ospite.',
-    need1: 'Le date del soggiorno', need2: 'Un documento valido per ogni ospite', need3: 'Email e numero di cellulare',
-    start: 'Inizia il check-in', haveStarted: 'Hai già iniziato?', recoverText: 'Inserisci la tua email: ti invieremo un link personale per continuare.',
-    recover: 'Inviami il link', recoverSent: 'Se esiste una registrazione con questa email, riceverai un link tra pochi istanti.',
-    step: 'Passo {n} di {tot}', back: 'Indietro', next: 'Continua', save: 'Salva e continua', loading: 'Un momento…', wait: 'Salvataggio…',
-    steps: { stay: 'Il tuo soggiorno', documents: 'Documenti', guests: 'I tuoi dati', rules: 'Regolamento', review: 'Riepilogo' },
-    stayText: 'Indica le date e quante persone soggiorneranno.', arrival: 'Arrivo', departure: 'Partenza', guestsCount: 'Ospiti', one: '1 ospite', two: '2 ospiti',
-    email: 'Email', emailHint: 'Serve per aggiornarti e per riprendere la registrazione da un altro dispositivo.',
-    contactBy: 'Dove preferisci essere avvisato?', channel: { WHATSAPP: 'WhatsApp', SMS: 'SMS', EMAIL: 'Solo email' }, phone: 'Numero di cellulare', phoneHint: 'Con il prefisso internazionale. Lo useremo solo per il tuo soggiorno.',
-    privacyLabel: 'Ho letto l’', privacyLink: 'informativa sulla privacy',
-    guestsText: 'Scrivi i dati esattamente come appaiono sul documento. Sono quelli richiesti dalla legge italiana.', guest: 'Ospite {n}',
-    docType: 'Tipo di documento', ID_CARD: 'Carta d’identità', PASSPORT: 'Passaporto', DRIVING_LICENCE: 'Patente di guida',
-    documentsText: 'Fotografa il documento di ogni ospite, oppure carica un file.', documentsHint: 'Vanno bene JPG, PNG, HEIC e PDF. Puoi caricare un solo PDF con entrambe le facciate.',
-    dataPage: 'Pagina con la foto', FRONT: 'Fronte', BACK: 'Retro', BOTH: 'Fronte e retro', takePhoto: 'Fotografa', chooseFile: 'Scegli un file', redo: 'Rifai la foto', replaceFile: 'Sostituisci', remove: 'Elimina', close: 'Chiudi',
-    missingPhoto: 'Manca: {side}.', reading: 'Lettura del documento…', prefilled: 'Abbiamo letto alcuni dati dal documento. Controllali e correggili se serve.',
+    formTitle: 'Registrazione ospiti', formText: 'Bastano pochi minuti e un documento per ogni ospite.',
+    haveStarted: 'Ti sei già registrato?', recoverText: 'Inserisci la tua email: ti invieremo un link personale per ritrovare la tua registrazione.',
+    recover: 'Inviami il link', recoverSent: 'Se esiste una registrazione con questa email, riceverai un link tra pochi istanti.', loading: 'Un momento…',
+    arrival: 'Arrivo', departure: 'Partenza', guestsCount: 'Numero di ospiti', one: '1 ospite', two: '2 ospiti',
+    document: 'Documento ospite {n}', tile: 'Fotografa o carica', change: 'Cambia foto', passport: 'È un passaporto: basta la pagina con la foto', missingPhoto: 'Manca: {side}.',
+    dataPage: 'Pagina con la foto', FRONT: 'Fronte', BACK: 'Retro', BOTH: 'Fronte e retro', takePhoto: 'Fotografa', chooseFile: 'Carica un file', remove: 'Elimina', close: 'Chiudi', cancel: 'Annulla',
+    contactTitle: 'Dove ti avvisiamo?', name: 'Il tuo nome e cognome', email: 'Email', phone: 'Cellulare (facoltativo)', phoneHint: 'Ti avviseremo su WhatsApp. Se il numero non è italiano, aggiungi il prefisso.', sms: 'Non uso WhatsApp: scrivetemi via SMS',
+    privacyLabel: 'Ho letto l’', privacyLink: 'informativa sulla privacy', rulesLabel: 'Ho letto e accetto il ', rulesLink: 'regolamento della struttura',
+    steps: { rules: 'Regolamento' }, rulesText: 'Poche indicazioni per un soggiorno sereno, per te e per noi.', rulesVersion: 'Versione {v}',
+    send: 'Invia documenti', sending: 'Invio in corso…', sendingPhoto: 'Invio foto {n} di {tot}…',
     scan: {
       place: 'Inquadra il documento su uno sfondo a contrasto.', ready: 'Documento rilevato: scatta.', shoot: 'Scatta', opening: 'Apertura della fotocamera…', native: 'Usa la fotocamera del telefono', tryAgain: 'Riprova',
       denied: 'Non abbiamo il permesso di usare la fotocamera. Puoi consentirlo nelle impostazioni del browser o usare l’app fotocamera.', unavailable: 'La fotocamera non è disponibile in questo browser.',
@@ -23,12 +18,7 @@ export const texts = {
       both: 'Questa pagina contiene fronte e retro', auto: 'Automatico', whole: 'Tutta l’immagine', rotate: 'Ruota', crop: 'Ritaglia', tooSmall: 'L’area scelta è troppo piccola per essere leggibile.',
       preview: 'Anteprima del documento', check: 'Il testo si legge bene?', blurred: 'La foto sembra sfocata. Se il testo non si legge, ripetila.', edit: 'Modifica ritaglio', retake: 'Ripeti', other: 'Annulla', use: 'Usa questa immagine'
     },
-    lastName: 'Cognome', firstName: 'Nome', sex: 'Sesso', M: 'Maschile', F: 'Femminile', birthDate: 'Data di nascita', birthCountry: 'Paese di nascita',
-    birthPlace: 'Comune di nascita', province: 'Provincia', provinceHint: 'Sigla, es. CA', citizenship: 'Cittadinanza', docNumber: 'Numero del documento',
-    issueCountry: 'Paese di rilascio', issuePlace: 'Comune di rilascio', choose: 'Seleziona',
-    rulesText: 'Poche indicazioni per un soggiorno sereno, per te e per noi.', rulesAccept: 'Ho letto e accetto il regolamento della struttura', rulesVersion: 'Versione {v}',
-    reviewText: 'Controlla che sia tutto corretto, poi invia.', edit: 'Modifica', send: 'Invia la registrazione', sending: 'Invio in corso…', nights: '{n} notti', night: '1 notte',
-    later: 'Continua più tardi', laterSent: 'Ti abbiamo inviato un link per riprendere quando vuoi.', leave: 'Esci da questo dispositivo', leaveConfirm: 'Vuoi uscire? Per riprendere ti servirà il link via email.',
+    leave: 'Esci da questo dispositivo', leaveConfirm: 'Vuoi uscire? Per rientrare ti servirà il link via email.',
     status: {
       SUBMITTED: ['Registrazione ricevuta', 'Grazie, hai fatto tutto! Ora ci pensiamo noi.'],
       APPROVED: ['Tutto pronto', 'La tua registrazione è approvata. All’arrivo faremo un breve riconoscimento dal vivo: solo dopo compariranno qui le istruzioni per entrare.'],
@@ -50,36 +40,30 @@ export const texts = {
       endedTitle: 'Grazie di essere stato con noi', endedText: 'Il soggiorno è concluso e le istruzioni di accesso non sono più visibili. Speriamo di rivederti presto.'
     },
     timeline: ['Registrazione inviata', 'Verifica in corso', 'Ti avvisiamo noi', 'Il tuo arrivo'],
-    timelineText: ['Abbiamo ricevuto dati e documenti.', 'Stiamo controllando che sia tutto a posto.', '', 'Dopo un breve riconoscimento dal vivo, qui troverai le istruzioni per entrare.'],
+    timelineText: ['Abbiamo ricevuto i tuoi documenti.', 'Stiamo controllando che sia tutto a posto.', '', 'Dopo un breve riconoscimento dal vivo, qui troverai le istruzioni per entrare.'],
     notify: { WHATSAPP: 'Ti scriveremo su WhatsApp e via email.', SMS: 'Ti scriveremo via SMS e via email.', EMAIL: 'Ti scriveremo via email.' },
     message: 'Messaggio da Marconi306', fix: 'Completa la registrazione', refresh: 'Aggiorna lo stato', help: 'Serve aiuto? Scrivici su WhatsApp',
     errors: {
       REQUIRED: 'Campo obbligatorio.', ARRIVAL_PAST: 'La data di arrivo è già passata.', DATE_TOO_FAR: 'La data è troppo lontana.', DEPARTURE_ORDER: 'La partenza deve essere dopo l’arrivo.',
       STAY_TOO_LONG: 'Il soggiorno non può superare 90 notti.', EMAIL_INVALID: 'Controlla l’indirizzo email.', PHONE_INVALID: 'Controlla il numero di cellulare.', PHONE_PREFIX: 'Aggiungi il prefisso internazionale, per esempio +39.', PRIVACY_REQUIRED: 'Leggi l’informativa e spunta la casella.',
-      BIRTH_INVALID: 'Controlla la data di nascita.', DOC_NUMBER_INVALID: 'Usa solo lettere e numeri, come sul documento.', PROVINCE_INVALID: 'Inserisci la sigla di 2 lettere.',
       RULES_REQUIRED: 'Per continuare è necessario accettare il regolamento.', RULES_CHANGED: 'Il regolamento è stato aggiornato: leggilo e accettalo di nuovo.',
       FILE_TYPE: 'Formato non supportato. Usa JPG, PNG, HEIC o PDF.', FILE_TOO_BIG: 'Il file è troppo grande.', FILE_UNREADABLE: 'Non riusciamo ad aprire questo file. Prova con una foto.', HEIC_FAILED: 'Non riusciamo a convertire questa foto HEIC. Prova a scattarla da qui o usa un JPG.', PDF_LOCKED: 'Il PDF è protetto da password.', PDF_PAGES: 'Il PDF ha troppe pagine: carica solo il documento.', IMAGE_SIZE: 'L’immagine è troppo piccola per essere leggibile.',
       SESSION_EXPIRED: 'La sessione è scaduta. Richiedi un nuovo link via email.', RESUME_INVALID: 'Questo link è scaduto o è già stato usato. Puoi richiederne un altro qui sotto.',
-      RATE_LIMITED: 'Troppi tentativi. Riprova più tardi.', INCOMPLETE: 'Manca ancora qualche informazione: controlla questo passaggio.', NETWORK: 'Connessione assente o instabile. Riprova.', GENERIC: 'Qualcosa non ha funzionato. Riprova.'
+      RATE_LIMITED: 'Troppi tentativi. Riprova più tardi.', INCOMPLETE: 'Manca ancora qualche informazione: controlla la pagina.', NETWORK: 'Connessione assente o instabile. Riprova.', GENERIC: 'Qualcosa non ha funzionato. Riprova.'
     }
   },
   en: {
     title: 'Self check-in', langName: 'English',
-    welcomeTitle: 'Welcome to Marconi306', welcomeText: 'Complete your registration before you arrive: it takes a few minutes and one identity document per guest.',
-    need1: 'Your stay dates', need2: 'A valid document for each guest', need3: 'Your email and mobile number',
-    start: 'Start check-in', haveStarted: 'Already started?', recoverText: 'Enter your email and we will send you a personal link to continue.',
-    recover: 'Send me the link', recoverSent: 'If there is a registration for this email, you will receive a link shortly.',
-    step: 'Step {n} of {tot}', back: 'Back', next: 'Continue', save: 'Save and continue', loading: 'One moment…', wait: 'Saving…',
-    steps: { stay: 'Your stay', documents: 'Documents', guests: 'Your details', rules: 'House rules', review: 'Summary' },
-    stayText: 'Tell us your dates and how many people are staying.', arrival: 'Arrival', departure: 'Departure', guestsCount: 'Guests', one: '1 guest', two: '2 guests',
-    email: 'Email', emailHint: 'We use it to update you and to let you resume on another device.',
-    contactBy: 'How would you like to be notified?', channel: { WHATSAPP: 'WhatsApp', SMS: 'Text message', EMAIL: 'Email only' }, phone: 'Mobile number', phoneHint: 'Include the country code. We will only use it for your stay.',
-    privacyLabel: 'I have read the ', privacyLink: 'privacy notice',
-    guestsText: 'Enter the details exactly as shown on the document. They are required by Italian law.', guest: 'Guest {n}',
-    docType: 'Document type', ID_CARD: 'Identity card', PASSPORT: 'Passport', DRIVING_LICENCE: 'Driving licence',
-    documentsText: 'Take a photo of each guest’s document, or upload a file.', documentsHint: 'JPG, PNG, HEIC and PDF are accepted. You can upload a single PDF with both sides.',
-    dataPage: 'Photo page', FRONT: 'Front', BACK: 'Back', BOTH: 'Front and back', takePhoto: 'Take a photo', chooseFile: 'Choose a file', redo: 'Retake photo', replaceFile: 'Replace', remove: 'Delete', close: 'Close',
-    missingPhoto: 'Missing: {side}.', reading: 'Reading the document…', prefilled: 'We read some details from the document. Please check and correct them if needed.',
+    formTitle: 'Guest registration', formText: 'It only takes a few minutes and one document per guest.',
+    haveStarted: 'Already registered?', recoverText: 'Enter your email and we will send you a personal link to find your registration.',
+    recover: 'Send me the link', recoverSent: 'If there is a registration for this email, you will receive a link shortly.', loading: 'One moment…',
+    arrival: 'Arrival', departure: 'Departure', guestsCount: 'Number of guests', one: '1 guest', two: '2 guests',
+    document: 'Document, guest {n}', tile: 'Take a photo or upload', change: 'Change photo', passport: 'It is a passport: only the photo page is needed', missingPhoto: 'Missing: {side}.',
+    dataPage: 'Photo page', FRONT: 'Front', BACK: 'Back', BOTH: 'Front and back', takePhoto: 'Take a photo', chooseFile: 'Upload a file', remove: 'Delete', close: 'Close', cancel: 'Cancel',
+    contactTitle: 'Where can we reach you?', name: 'Your full name', email: 'Email', phone: 'Mobile (optional)', phoneHint: 'We will write to you on WhatsApp. Include the country code.', sms: 'I do not use WhatsApp: send me a text message',
+    privacyLabel: 'I have read the ', privacyLink: 'privacy notice', rulesLabel: 'I have read and accept the ', rulesLink: 'house rules',
+    steps: { rules: 'House rules' }, rulesText: 'A few simple guidelines for a pleasant stay, for you and for us.', rulesVersion: 'Version {v}',
+    send: 'Send documents', sending: 'Sending…', sendingPhoto: 'Sending photo {n} of {tot}…',
     scan: {
       place: 'Place the document on a contrasting background.', ready: 'Document detected: take the photo.', shoot: 'Take photo', opening: 'Opening the camera…', native: 'Use the phone camera', tryAgain: 'Try again',
       denied: 'We do not have permission to use the camera. You can allow it in your browser settings or use the camera app.', unavailable: 'The camera is not available in this browser.',
@@ -87,12 +71,7 @@ export const texts = {
       both: 'This page contains front and back', auto: 'Automatic', whole: 'Whole image', rotate: 'Rotate', crop: 'Crop', tooSmall: 'The selected area is too small to be readable.',
       preview: 'Document preview', check: 'Is the text easy to read?', blurred: 'The photo looks blurred. If the text is not readable, please retake it.', edit: 'Edit crop', retake: 'Retake', other: 'Cancel', use: 'Use this image'
     },
-    lastName: 'Surname', firstName: 'First name', sex: 'Sex', M: 'Male', F: 'Female', birthDate: 'Date of birth', birthCountry: 'Country of birth',
-    birthPlace: 'Town of birth (Italy)', province: 'Province', provinceHint: '2 letters, e.g. CA', citizenship: 'Citizenship', docNumber: 'Document number',
-    issueCountry: 'Issuing country', issuePlace: 'Issuing town (Italy)', choose: 'Select',
-    rulesText: 'A few simple guidelines for a pleasant stay, for you and for us.', rulesAccept: 'I have read and accept the house rules', rulesVersion: 'Version {v}',
-    reviewText: 'Check that everything is correct, then send.', edit: 'Edit', send: 'Send registration', sending: 'Sending…', nights: '{n} nights', night: '1 night',
-    later: 'Continue later', laterSent: 'We have sent you a link so you can resume whenever you like.', leave: 'Sign out of this device', leaveConfirm: 'Sign out? You will need the email link to resume.',
+    leave: 'Sign out of this device', leaveConfirm: 'Sign out? You will need the email link to come back.',
     status: {
       SUBMITTED: ['Registration received', 'Thank you, you are all done! We will take it from here.'],
       APPROVED: ['All set', 'Your registration is approved. When you arrive we will do a brief live identity check: only then will the entry instructions appear here.'],
@@ -114,17 +93,16 @@ export const texts = {
       endedTitle: 'Thank you for staying with us', endedText: 'Your stay has ended and the entry instructions are no longer visible. We hope to see you again soon.'
     },
     timeline: ['Registration sent', 'Being checked', 'We will let you know', 'Your arrival'],
-    timelineText: ['We have received your details and documents.', 'We are making sure everything is in order.', '', 'After a brief live identity check, your entry instructions will appear here.'],
+    timelineText: ['We have received your documents.', 'We are making sure everything is in order.', '', 'After a brief live identity check, your entry instructions will appear here.'],
     notify: { WHATSAPP: 'We will write to you on WhatsApp and by email.', SMS: 'We will write to you by text message and email.', EMAIL: 'We will write to you by email.' },
     message: 'Message from Marconi306', fix: 'Complete registration', refresh: 'Refresh status', help: 'Need help? Message us on WhatsApp',
     errors: {
       REQUIRED: 'This field is required.', ARRIVAL_PAST: 'The arrival date has already passed.', DATE_TOO_FAR: 'This date is too far ahead.', DEPARTURE_ORDER: 'Departure must be after arrival.',
       STAY_TOO_LONG: 'Stays cannot exceed 90 nights.', EMAIL_INVALID: 'Please check the email address.', PHONE_INVALID: 'Please check the mobile number.', PHONE_PREFIX: 'Add the country code, for example +44.', PRIVACY_REQUIRED: 'Please read the notice and tick the box.',
-      BIRTH_INVALID: 'Please check the date of birth.', DOC_NUMBER_INVALID: 'Use only letters and numbers, as on the document.', PROVINCE_INVALID: 'Enter the 2-letter code.',
       RULES_REQUIRED: 'You need to accept the house rules to continue.', RULES_CHANGED: 'The house rules have been updated: please read and accept them again.',
       FILE_TYPE: 'Unsupported format. Use JPG, PNG, HEIC or PDF.', FILE_TOO_BIG: 'The file is too large.', FILE_UNREADABLE: 'We cannot open this file. Try taking a photo.', HEIC_FAILED: 'We cannot convert this HEIC photo. Try taking it from here or use a JPG.', PDF_LOCKED: 'The PDF is password protected.', PDF_PAGES: 'The PDF has too many pages: upload only the document.', IMAGE_SIZE: 'The image is too small to be readable.',
       SESSION_EXPIRED: 'Your session has expired. Request a new link by email.', RESUME_INVALID: 'This link has expired or has already been used. You can request a new one below.',
-      RATE_LIMITED: 'Too many attempts. Please try again later.', INCOMPLETE: 'Some information is still missing: please check this step.', NETWORK: 'No connection or unstable network. Please try again.', GENERIC: 'Something went wrong. Please try again.'
+      RATE_LIMITED: 'Too many attempts. Please try again later.', INCOMPLETE: 'Some information is still missing: please check the page.', NETWORK: 'No connection or unstable network. Please try again.', GENERIC: 'Something went wrong. Please try again.'
     }
   }
 };

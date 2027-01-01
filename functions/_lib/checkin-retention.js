@@ -1,3 +1,5 @@
+import { contactContext, loadContact } from './checkin-data.js';
+import { encryptJson } from './crypto.js';
 import { audit } from './security.js';
 
 // Elimina tutte le immagini di una registrazione, compresi eventuali file rimasti fuori elenco.
@@ -14,9 +16,11 @@ export async function wipeDocuments(env, id) {
   return keys.length;
 }
 
-// Dopo la ricevuta Alloggiati: via immagini e dati anagrafici, resta l'email fino alla partenza.
+// Dopo la ricevuta Alloggiati: via immagini e dati anagrafici, restano solo i contatti fino alla partenza.
 export async function wipeIdentityData(env, id) {
   await wipeDocuments(env, id);
+  const row = await env.DB.prepare('SELECT id, contact_enc FROM checkin_registrations WHERE id=?1').bind(id).first(), contact = row?.contact_enc && await loadContact(env, row);
+  if (contact?.name) await env.DB.prepare('UPDATE checkin_registrations SET contact_enc=?2 WHERE id=?1').bind(id, await encryptJson(env, { ...contact, name: '' }, contactContext(id))).run();
   await env.DB.batch([
     env.DB.prepare('DELETE FROM checkin_guests WHERE registration_id=?1').bind(id),
     env.DB.prepare("UPDATE checkin_registrations SET data_deleted_at=datetime('now') WHERE id=?1").bind(id)

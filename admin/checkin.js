@@ -141,7 +141,7 @@ function fold(title, node) { const details = el('details', 'checkin-fold'); deta
 async function openCheckin(id) {
   let r;
   try { r = (await api(`${CHECKIN_API}registrations?id=${encodeURIComponent(id)}`)).registration; } catch (error) { checkinNotice(error.message, true); return; }
-  const names = r.guests.filter(guest => guest.data).map(guest => `${guest.data.firstName} ${guest.data.lastName}`).join(', ');
+  const names = r.name || r.guests.filter(guest => guest.data).map(guest => `${guest.data.firstName} ${guest.data.lastName}`).join(', ');
   const live = ['SUBMITTED', 'CHANGES_REQUESTED', 'APPROVED'].includes(r.status), nodes = [el('span', `status S-${r.status}`, CHECKIN_STATUS[r.status])];
   if (live && r.overlapping) nodes.push(el('p', 'notice bad', 'Attenzione: esiste un’altra registrazione per date sovrapposte.'));
   if (r.booking && r.booking.status !== 'CONFIRMED') nodes.push(el('p', 'notice bad', 'Attenzione: la prenotazione collegata non è più confermata.'));
@@ -192,12 +192,13 @@ function arrivalBlock(r) {
     nodes.push(el('p', 'muted', 'All’arrivo confronta dal vivo il volto di ogni ospite con il documento. La sola foto del documento non basta.'), form);
   }
   if (!r.receipt && r.identityVerifiedAt) {
-    const text = r.guests.filter(guest => guest.data).map(guest => [`OSPITE ${guest.position}`, `Arrivo: ${r.arrivalDate.split('-').reverse().join('/')}`, `Giorni di permanenza: ${Math.round((new Date(r.departureDate) - new Date(r.arrivalDate)) / 86400000)}`, ...guestRows(guest).map(([label, value]) => `${label}: ${value}`)].join('\n')).join('\n\n');
+    const typed = r.guests.some(guest => guest.data), nights = Math.round((new Date(r.departureDate) - new Date(r.arrivalDate)) / 86400000);
+    const text = r.guests.filter(guest => guest.data).map(guest => [`OSPITE ${guest.position}`, `Arrivo: ${r.arrivalDate.split('-').reverse().join('/')}`, `Giorni di permanenza: ${nights}`, ...guestRows(guest).map(([label, value]) => `${label}: ${value}`)].join('\n')).join('\n\n');
     const copy = makeButton('Copia i dati per Alloggiati', 'secondary', async () => { try { await navigator.clipboard.writeText(text); copy.textContent = 'Copiati'; } catch { alert(text); } });
     const form = el('form', 'inline-form'), input = el('input'), submit = el('button', '', 'Registra ricevuta ed elimina i dati');
     input.required = true; input.maxLength = 120; input.placeholder = 'Riferimento della ricevuta'; input.setAttribute('aria-label', 'Riferimento della ricevuta Alloggiati Web'); form.append(input, submit);
     form.addEventListener('submit', event => { event.preventDefault(); if (confirm('Hai scaricato la ricevuta da Alloggiati Web? Documenti e dati anagrafici saranno eliminati definitivamente e non si potranno recuperare.')) checkinAction(submit, r, 'receipt', { receipt: input.value }); });
-    nodes.push(el('p', 'muted', 'Comunica gli ospiti ad Alloggiati Web entro 24 ore dall’arrivo (entro 6 ore per soggiorni di una sola giornata). Scarica e conserva la ricevuta per 5 anni.'), makeLink('Apri Alloggiati Web', 'https://alloggiatiweb.poliziadistato.it/', 'secondary'), copy, form);
+    nodes.push(el('p', 'muted', 'Comunica gli ospiti ad Alloggiati Web entro 24 ore dall’arrivo (entro 6 ore per soggiorni di una sola giornata). Scarica e conserva la ricevuta per 5 anni.'), makeLink('Apri Alloggiati Web', 'https://alloggiatiweb.poliziadistato.it/', 'secondary'), typed ? copy : el('p', 'muted', `I dati si leggono dalle foto dei documenti qui sopra. Arrivo ${date(r.arrivalDate)}, giorni di permanenza: ${nights}.`), form);
   }
   return block('Arrivo', ...nodes);
 }

@@ -28,7 +28,7 @@ export function cleanPhone(value) {
 export function parseStay(input, today = todayInRome()) {
   const value = {
     arrivalDate: String(input?.arrivalDate || ''), departureDate: String(input?.departureDate || ''),
-    guestsCount: Number(input?.guestsCount), email: clean(input?.email, 160).toLowerCase(),
+    guestsCount: Number(input?.guestsCount), name: clean(input?.name, 100), email: clean(input?.email, 160).toLowerCase(),
     contactBy: CONTACT_BY.includes(input?.contactBy) ? input.contactBy : 'EMAIL', phone: cleanPhone(input?.phone)
   };
   if (value.contactBy === 'EMAIL') value.phone = ''; // non serve: non si conserva
@@ -40,6 +40,7 @@ export function parseStay(input, today = todayInRome()) {
   else if (!errors.arrivalDate && value.departureDate <= value.arrivalDate) errors.departureDate = 'DEPARTURE_ORDER';
   else if (!errors.arrivalDate && value.departureDate > shiftDate(value.arrivalDate, MAX_NIGHTS)) errors.departureDate = 'STAY_TOO_LONG';
   if (![1, 2].includes(value.guestsCount)) errors.guestsCount = 'REQUIRED';
+  if (!/\p{L}/u.test(value.name)) errors.name = 'REQUIRED';
   if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(value.email)) errors.email = 'EMAIL_INVALID';
   if (value.contactBy !== 'EMAIL' && !/^\+[1-9]\d{7,14}$/.test(value.phone)) errors.phone = value.phone && !value.phone.startsWith('+') ? 'PHONE_PREFIX' : 'PHONE_INVALID';
   if (input?.privacySeen !== true) errors.privacySeen = 'PRIVACY_REQUIRED';

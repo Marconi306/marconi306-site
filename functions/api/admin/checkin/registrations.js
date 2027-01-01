@@ -24,7 +24,8 @@ async function list(env) {
     ORDER BY CASE status WHEN 'SUBMITTED' THEN 0 ELSE 1 END, CASE status WHEN 'CLOSED' THEN 1 ELSE 0 END, arrival_date LIMIT 300`).all();
   return Promise.all(results.map(async row => {
     // Finché l'ospite non invia, il proprietario vede solo che una registrazione è in corso.
-    const names = ['DRAFT', 'CLOSED'].includes(row.status) || row.data_deleted_at ? [] : (await loadGuests(env, row.id)).filter(guest => guest.data).map(guest => `${guest.data.firstName} ${guest.data.lastName}`);
+    const hidden = ['DRAFT', 'CLOSED'].includes(row.status) || row.data_deleted_at, { name } = hidden ? {} : await loadContact(env, row);
+    const names = hidden ? [] : name ? [name] : (await loadGuests(env, row.id)).filter(guest => guest.data).map(guest => `${guest.data.firstName} ${guest.data.lastName}`);
     return { ...summary(row), names };
   }));
 }
@@ -58,12 +59,12 @@ async function accessView(env, r) {
 }
 
 async function detail(env, r) {
-  const draft = r.status === 'DRAFT', { email, phone, contactBy } = draft ? {} : await loadContact(env, r);
+  const draft = r.status === 'DRAFT', { name, email, phone, contactBy } = draft ? {} : await loadContact(env, r);
   const booking = r.booking_id && await env.DB.prepare('SELECT * FROM bookings WHERE id=?1').bind(r.booking_id).first();
   const reviewer = r.reviewed_by && await env.DB.prepare('SELECT display_name FROM admin_users WHERE id=?1').bind(r.reviewed_by).first();
   const verifier = r.identity_verified_by && await env.DB.prepare('SELECT display_name FROM admin_users WHERE id=?1').bind(r.identity_verified_by).first();
   return {
-    ...summary(r), email, phone, contactBy, message: r.review_message, reviewedAt: r.reviewed_at, reviewedBy: reviewer?.display_name || null, identityVerifiedBy: verifier?.display_name || null,
+    ...summary(r), name, email, phone, contactBy, message: r.review_message, reviewedAt: r.reviewed_at, reviewedBy: reviewer?.display_name || null, identityVerifiedBy: verifier?.display_name || null,
     access: r.status === 'APPROVED' ? await accessView(env, r) : null,
     rulesVersion: r.rules_version, rulesAcceptedAt: r.rules_accepted_at, privacyVersion: r.privacy_version, privacySeenAt: r.privacy_seen_at,
     guests: draft ? [] : await loadGuests(env, r.id), documents: draft ? [] : await listDocuments(env, r.id), booking: booking ? bookingView(booking) : null,
