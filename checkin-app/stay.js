@@ -1,5 +1,5 @@
-import { h } from './dom.js?v=d6570d03b5';
-import { icon, ruleIcon, sectionIcon } from './icons.js?v=d6570d03b5';
+import { h } from './dom.js?v=2dfe26db9c';
+import { icon, ruleIcon, sectionIcon } from './icons.js?v=2dfe26db9c';
 import { qrMatrix } from './vendor/qr.js';
 
 // Pagina dell'ospite approvato: accesso (quando è aperto) e guida al soggiorno.
@@ -9,6 +9,11 @@ export function stayPage({ state, t, api, card, sessionTools, handleError }) {
   const date = value => new Intl.DateTimeFormat(state.locale === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${value.slice(0, 10)}T00:00:00Z`));
   const moment = value => t('stay.moment', { date: date(value), time: value.slice(11) });
   const whatsapp = (person, message = '') => `https://wa.me/${person.phone.replace(/\D/g, '')}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+  // Un link alla Home diventa tre link diretti: locali, spiagge e spostamenti.
+  const outside = (href, label) => h('a', { class: 'link', href, target: '_blank', rel: 'noopener' }, label);
+  const links = link => !link ? null : /^https:\/\/(www\.)?marconi306\.it\/?$/.test(link)
+    ? h('div', { class: 'places' }, ['locali', 'spiagge', 'trasporti'].map(id => outside(`/#${id}`, t(`stay.places.${id}`))))
+    : outside(link, link.includes('google.com/maps') ? t('stay.map') : t('stay.open'));
   const contacts = (message, primary) => h('div', { class: 'contacts' }, access.contacts.map(person => h('a', { class: `btn ${primary ? 'primary' : 'ghost'}`, href: whatsapp(person, message), target: '_blank', rel: 'noopener' }, t('stay.write', { name: person.name }))));
 
   // Posizione e ingrandimento scelti dai proprietari nella dashboard.
@@ -19,7 +24,7 @@ export function stayPage({ state, t, api, card, sessionTools, handleError }) {
   };
   const entry = item => h('article', { class: 'entry' },
     item.photo && picture(item),
-    h('div', {}, h('h3', {}, text(item, 'title')), h('p', {}, text(item, 'text')), item.link && h('a', { class: 'link', href: item.link, target: '_blank', rel: 'noopener' }, item.link.includes('google.com/maps') ? t('stay.map') : t('stay.open'))));
+    h('div', {}, h('h3', {}, text(item, 'title')), h('p', {}, text(item, 'text')), links(item.link)));
 
   /* ---------- accesso ---------- */
   const blocks = [];

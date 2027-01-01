@@ -29,7 +29,7 @@ export const texts = {
       CLOSED: ['Registrazione conclusa', 'Grazie per aver scelto Marconi306. I documenti che hai caricato sono stati eliminati.']
     },
     stay: {
-      moment: '{date} alle {time}', write: 'Scrivi a {name}', map: 'Apri le indicazioni', open: 'Apri la pagina',
+      places: { locali: 'Dove mangiare', spiagge: 'Spiagge', trasporti: 'Come muoversi' }, moment: '{date} alle {time}', write: 'Scrivi a {name}', map: 'Apri le indicazioni', open: 'Apri la pagina',
       identityTitle: 'Tutto pronto per il tuo arrivo', identityText: 'Quando sei davanti all’ingresso, scrivici su WhatsApp e tieni a portata di mano il documento: ti riconosciamo dal vivo in pochi istanti.',
       identityHint: 'Subito dopo, qui compariranno il codice per le chiavi, il video e il Wi-Fi. Disponibili dal {from}.', arrivedMessage: 'Ciao, siamo davanti all’ingresso di Marconi306 per il check-in.',
       scheduledTitle: 'È tutto pronto per il tuo arrivo', scheduledText: 'Le istruzioni per entrare compariranno in questa pagina:', scheduledHint: 'Non serve fare altro: la pagina si aggiorna da sola. All’arrivo tieni a portata di mano il documento: potremmo chiederti un breve riconoscimento.',
@@ -83,7 +83,7 @@ export const texts = {
       CLOSED: ['Registration closed', 'Thank you for choosing Marconi306. The documents you uploaded have been deleted.']
     },
     stay: {
-      moment: '{date} at {time}', write: 'Message {name}', map: 'Open directions', open: 'Open page',
+      places: { locali: 'Where to eat', spiagge: 'Beaches', trasporti: 'Getting around' }, moment: '{date} at {time}', write: 'Message {name}', map: 'Open directions', open: 'Open page',
       identityTitle: 'Everything is ready for your arrival', identityText: 'When you are at the entrance, message us on WhatsApp and keep your document to hand: we will do a brief live identity check.',
       identityHint: 'Right after that, the key code, the video and the Wi-Fi details will appear here. Available from {from}.', arrivedMessage: 'Hello, we are at the entrance of Marconi306 for check-in.',
       scheduledTitle: 'Everything is ready for your arrival', scheduledText: 'Your entry instructions will appear on this page:', scheduledHint: 'There is nothing else to do: the page updates by itself. Please keep your document to hand on arrival: we may ask for a brief identity check.',

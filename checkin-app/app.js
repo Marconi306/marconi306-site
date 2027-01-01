@@ -1,9 +1,9 @@
-import { documentBox, emptyGuest, forget, savedGuest } from './documents.js?v=d6570d03b5';
-import { h } from './dom.js?v=d6570d03b5';
-import { texts } from './i18n.js?v=d6570d03b5';
-import { icon, ruleIcon } from './icons.js?v=d6570d03b5';
-import { stayPage } from './stay.js?v=d6570d03b5';
-import { missingSides, parseStay, shiftDate, todayInRome } from './validate.js?v=d6570d03b5';
+import { documentBox, emptyGuest, forget, savedGuest } from './documents.js?v=2dfe26db9c';
+import { h } from './dom.js?v=2dfe26db9c';
+import { texts } from './i18n.js?v=2dfe26db9c';
+import { icon, ruleIcon } from './icons.js?v=2dfe26db9c';
+import { stayPage } from './stay.js?v=2dfe26db9c';
+import { missingSides, parseStay, shiftDate, todayInRome } from './validate.js?v=2dfe26db9c';
 
 const WHATSAPP = 'https://wa.me/393278562974';
 const root = document.getElementById('app');
