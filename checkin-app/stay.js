@@ -1,5 +1,5 @@
-import { h } from './dom.js?v=8e786dfcb4';
-import { icon, ruleIcon, sectionIcon } from './icons.js?v=8e786dfcb4';
+import { h } from './dom.js?v=4efcd693f6';
+import { icon, ruleIcon, sectionIcon } from './icons.js?v=4efcd693f6';
 import { qrMatrix } from './vendor/qr.js';
 
 // Pagina dell'ospite approvato: accesso (quando è aperto) e guida al soggiorno.

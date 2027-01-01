@@ -132,7 +132,7 @@ label.btn:focus-within{outline:3px solid var(--sage);outline-offset:2px}
 .qr canvas{display:block;width:min(240px,100%);height:auto;border:1px solid var(--line)}
 @media(min-width:560px){.contacts{grid-template-columns:1fr 1fr}.entry:has(img){display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start}.entry .photo{margin:0}}
 
-/* ---------- icone e animazioni ---------- */
+/* ---------- icone e animazioni (registrazione e guida) ---------- */
 .icon{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:var(--tone);background:var(--tint)}
 .icon svg{width:28px;height:28px;overflow:visible}
 .icon .t{fill:var(--tone);fill-opacity:.24;stroke:none}
