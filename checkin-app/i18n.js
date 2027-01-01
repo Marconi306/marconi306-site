@@ -21,7 +21,7 @@ export const texts = {
     leave: 'Esci da questo dispositivo', leaveConfirm: 'Vuoi uscire? Per rientrare ti servirà il link via email.',
     status: {
       SUBMITTED: ['Registrazione ricevuta', 'Grazie, hai fatto tutto! Ora ci pensiamo noi.'],
-      APPROVED: ['Tutto pronto', 'La tua registrazione è approvata. All’arrivo faremo un breve riconoscimento dal vivo: solo dopo compariranno qui le istruzioni per entrare.'],
+      APPROVED: ['Tutto pronto', 'La tua registrazione è approvata. Qui troverai le istruzioni per entrare.'],
       CHANGES_REQUESTED: ['Manca un ultimo dettaglio', 'Ci serve una piccola integrazione per completare la registrazione.'],
       REJECTED: ['Registrazione non approvata', 'Non abbiamo potuto approvare la registrazione. Scrivici su WhatsApp: troveremo una soluzione.'],
       REVOKED: ['Accesso sospeso', 'L’autorizzazione è stata sospesa. Scrivici su WhatsApp per qualsiasi chiarimento.'],
@@ -31,7 +31,7 @@ export const texts = {
       moment: '{date} alle {time}', write: 'Scrivi a {name}', map: 'Apri le indicazioni', open: 'Apri la pagina',
       identityTitle: 'Tutto pronto per il tuo arrivo', identityText: 'Quando sei davanti all’ingresso, scrivici su WhatsApp e tieni a portata di mano il documento: ti riconosciamo dal vivo in pochi istanti.',
       identityHint: 'Subito dopo, qui compariranno il codice per le chiavi, il video e il Wi-Fi. Disponibili dal {from}.', arrivedMessage: 'Ciao, siamo davanti all’ingresso di Marconi306 per il check-in.',
-      scheduledTitle: 'Identità confermata', scheduledText: 'Le istruzioni per entrare compariranno in questa pagina:', scheduledHint: 'Non serve fare altro: la pagina si aggiorna da sola.',
+      scheduledTitle: 'È tutto pronto per il tuo arrivo', scheduledText: 'Le istruzioni per entrare compariranno in questa pagina:', scheduledHint: 'Non serve fare altro: la pagina si aggiorna da sola. All’arrivo tieni a portata di mano il documento: potremmo chiederti un breve riconoscimento.',
       openTitle: 'Benvenuto, puoi entrare', openText: 'Le istruzioni sono personali: ti chiediamo di non condividerle. Restano visibili fino al {until}.',
       codeLabel: 'Codice della cassetta', showCode: 'Mostra il codice', hideCode: 'Nascondi il codice', codeMissing: 'Il codice non è ancora disponibile. Scrivici su WhatsApp e te lo comunichiamo subito.',
       video: 'Guarda come entrare', videoIt: 'Guarda il video in italiano', videoEn: 'Guarda il video in inglese', videoError: 'Il video non si apre. Segui i passaggi qui sotto oppure scrivici.',
@@ -40,7 +40,7 @@ export const texts = {
       endedTitle: 'Grazie di essere stato con noi', endedText: 'Il soggiorno è concluso e le istruzioni di accesso non sono più visibili. Speriamo di rivederti presto.'
     },
     timeline: ['Registrazione inviata', 'Verifica in corso', 'Ti avvisiamo noi', 'Il tuo arrivo'],
-    timelineText: ['Abbiamo ricevuto i tuoi documenti.', 'Stiamo controllando che sia tutto a posto.', '', 'Dopo un breve riconoscimento dal vivo, qui troverai le istruzioni per entrare.'],
+    timelineText: ['Abbiamo ricevuto i tuoi documenti.', 'Stiamo controllando che sia tutto a posto.', '', 'Qui troverai le istruzioni per entrare.'],
     notify: { WHATSAPP: 'Ti scriveremo su WhatsApp e via email.', SMS: 'Ti scriveremo via SMS e via email.', EMAIL: 'Ti scriveremo via email.' },
     message: 'Messaggio da Marconi306', fix: 'Completa la registrazione', refresh: 'Aggiorna lo stato', help: 'Serve aiuto? Scrivici su WhatsApp',
     errors: {
@@ -74,7 +74,7 @@ export const texts = {
     leave: 'Sign out of this device', leaveConfirm: 'Sign out? You will need the email link to come back.',
     status: {
       SUBMITTED: ['Registration received', 'Thank you, you are all done! We will take it from here.'],
-      APPROVED: ['All set', 'Your registration is approved. When you arrive we will do a brief live identity check: only then will the entry instructions appear here.'],
+      APPROVED: ['All set', 'Your registration is approved. Your entry instructions will appear here.'],
       CHANGES_REQUESTED: ['One last detail', 'We need a small addition to complete your registration.'],
       REJECTED: ['Registration not approved', 'We were unable to approve your registration. Message us on WhatsApp and we will find a solution.'],
       REVOKED: ['Access suspended', 'Your authorisation has been suspended. Message us on WhatsApp if you have any questions.'],
@@ -84,7 +84,7 @@ export const texts = {
       moment: '{date} at {time}', write: 'Message {name}', map: 'Open directions', open: 'Open page',
       identityTitle: 'Everything is ready for your arrival', identityText: 'When you are at the entrance, message us on WhatsApp and keep your document to hand: we will do a brief live identity check.',
       identityHint: 'Right after that, the key code, the video and the Wi-Fi details will appear here. Available from {from}.', arrivedMessage: 'Hello, we are at the entrance of Marconi306 for check-in.',
-      scheduledTitle: 'Identity confirmed', scheduledText: 'Your entry instructions will appear on this page:', scheduledHint: 'There is nothing else to do: the page updates by itself.',
+      scheduledTitle: 'Everything is ready for your arrival', scheduledText: 'Your entry instructions will appear on this page:', scheduledHint: 'There is nothing else to do: the page updates by itself. Please keep your document to hand on arrival: we may ask for a brief identity check.',
       openTitle: 'Welcome, you can come in', openText: 'These instructions are personal: please do not share them. They stay visible until {until}.',
       codeLabel: 'Mailbox code', showCode: 'Show the code', hideCode: 'Hide the code', codeMissing: 'The code is not available yet. Message us on WhatsApp and we will send it to you right away.',
       video: 'See how to get in', videoIt: 'Watch the video in Italian', videoEn: 'Watch the video in English', videoError: 'The video does not open. Follow the steps below or message us.',
@@ -93,7 +93,7 @@ export const texts = {
       endedTitle: 'Thank you for staying with us', endedText: 'Your stay has ended and the entry instructions are no longer visible. We hope to see you again soon.'
     },
     timeline: ['Registration sent', 'Being checked', 'We will let you know', 'Your arrival'],
-    timelineText: ['We have received your documents.', 'We are making sure everything is in order.', '', 'After a brief live identity check, your entry instructions will appear here.'],
+    timelineText: ['We have received your documents.', 'We are making sure everything is in order.', '', 'Your entry instructions will appear here.'],
     notify: { WHATSAPP: 'We will write to you on WhatsApp and by email.', SMS: 'We will write to you by text message and email.', EMAIL: 'We will write to you by email.' },
     message: 'Message from Marconi306', fix: 'Complete registration', refresh: 'Refresh status', help: 'Need help? Message us on WhatsApp',
     errors: {

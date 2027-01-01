@@ -1,7 +1,7 @@
-import { h } from './dom.js?v=d0edcae68d';
-import { openFile } from './files.js?v=d0edcae68d';
-import { icon } from './icons.js?v=d0edcae68d';
-import { editImage, scanWithCamera } from './scanner.js?v=d0edcae68d';
+import { h } from './dom.js?v=fa9182e217';
+import { openFile } from './files.js?v=fa9182e217';
+import { icon } from './icons.js?v=fa9182e217';
+import { editImage, scanWithCamera } from './scanner.js?v=fa9182e217';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.pdf';
 const touch = matchMedia('(pointer: coarse)').matches;

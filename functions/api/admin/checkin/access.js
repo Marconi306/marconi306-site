@@ -13,7 +13,7 @@ export async function onRequestGet({ request, env }) {
   // Ospiti già partiti che hanno visto il codice attuale: quando sono più di zero conviene cambiarlo.
   const known = settings.codeChangedAt ? (await env.DB.prepare('SELECT count(*) n FROM checkin_registrations WHERE access_seen_at >= ?1 AND departure_date <= ?2').bind(settings.codeChangedAt, romeNow().slice(0, 10)).first()).n : 0;
   return json({
-    opens: settings.opens, closes: settings.closes, codeSet: Boolean(secrets.code), codeChangedAt: settings.codeChangedAt, codeKnownBy: known,
+    automatic: settings.automatic, opens: settings.opens, closes: settings.closes, codeSet: Boolean(secrets.code), codeChangedAt: settings.codeChangedAt, codeKnownBy: known,
     wifiName: secrets.wifiName, wifiPasswordSet: Boolean(secrets.wifiPassword), videos: Object.fromEntries(Object.entries(videos).map(([lang, { size, uploadedAt }]) => [lang, { size, uploadedAt }]))
   });
 }
@@ -36,13 +36,15 @@ export async function onRequestPost({ request, env }) {
   if (wifiPassword && !/^[\x20-\x7e]{8,63}$/.test(wifiPassword)) return fail('La password Wi-Fi deve avere da 8 a 63 caratteri, senza lettere accentate.');
   if (!TIME.test(body.opens) || !TIME.test(body.closes)) return fail('Controlla gli orari.');
 
+  const automatic = typeof body.automatic === 'boolean' ? body.automatic : settings.automatic;
   const codeChanged = Boolean(code) && code !== secrets.code;
   const wifiChanged = wifiName !== secrets.wifiName || Boolean(wifiPassword) && wifiPassword !== secrets.wifiPassword;
   await writeSetting(env, 'access', {
-    opens: body.opens, closes: body.closes, codeChangedAt: codeChanged ? sqlTime() : settings.codeChangedAt,
+    opens: body.opens, closes: body.closes, automatic, codeChangedAt: codeChanged ? sqlTime() : settings.codeChangedAt,
     secret: await sealSecrets(env, { code: code || secrets.code, wifiName, wifiPassword: wifiPassword || secrets.wifiPassword })
   }, admin.id);
   if (codeChanged) await note('ACCESS_CODE_CHANGED');
+  if (automatic !== settings.automatic) await note(automatic ? 'AUTOMATIC_ON' : 'AUTOMATIC_OFF');
   if (wifiChanged) await note('WIFI_CHANGED');
   if (body.opens !== settings.opens || body.closes !== settings.closes) await note('ACCESS_HOURS_CHANGED');
   return json({ success: true });

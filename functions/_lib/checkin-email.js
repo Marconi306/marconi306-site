@@ -47,7 +47,7 @@ export async function emailGuest(env, { to, locale, kind, origin, token }) {
 
 // Primo invito: link generico, messaggio scritto o controllato dal proprietario.
 export async function emailInvite(env, { to, locale, message, origin }) {
-  const url = `${origin}/check-in`, [title, label] = locale === 'en' ? ['Your online check-in', 'Start check-in'] : ['Il tuo check-in online', 'Inizia il check-in'];
+  const page = `${origin}/check-in`, url = message.match(/\S+\/check-in(?:#soggiorno=[\w.-]+)?/g)?.find(link => link.startsWith(page)) || page, [title, label] = locale === 'en' ? ['Your online check-in', 'Start check-in'] : ['Il tuo check-in online', 'Inizia il check-in'];
   // Il pulsante prende il posto del link nel messaggio.
   const [before, ...rest] = message.split(url);
   return sendResendEmail(env, {
@@ -56,8 +56,8 @@ export async function emailInvite(env, { to, locale, message, origin }) {
   }, crypto.randomUUID());
 }
 
-export async function emailOwner(env, { to, arrivalDate, again, origin }) {
-  const title = again ? 'Integrazione ricevuta' : 'Nuovo self check-in da verificare';
+export async function emailOwner(env, { to, arrivalDate, again, automatic, origin }) {
+  const title = again ? 'Integrazione ricevuta' : automatic ? 'Self check-in ricevuto e approvato' : 'Nuovo self check-in da verificare';
   const text = `Arrivo previsto: ${arrivalDate.split('-').reverse().join('/')}. Dati e documenti si consultano solo nella dashboard.`;
   const url = `${origin}/admin/`;
   return sendResendEmail(env, { to, subject: `${title} – Marconi306`, html: layout(title, text, 'Apri la dashboard', url), text: `${title}\n\n${text}\n\n${url}` }, crypto.randomUUID());

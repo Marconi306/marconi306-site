@@ -122,7 +122,7 @@ export async function onRequestPost({ request, env }) {
     const updated = await env.DB.prepare("UPDATE checkin_registrations SET identity_verified_at=datetime('now'), identity_verified_by=?2, identity_method=?3, updated_at=datetime('now') WHERE id=?1 AND status='APPROVED' RETURNING *").bind(id, admin.id, body.method).first();
     if (!updated) return wrongState();
     await note('IDENTITY_VERIFIED', { method: body.method });
-    return json({ success: true, email: await notifyGuest(env, updated, 'IDENTITY_VERIFIED', new URL(request.url).origin) });
+    return json({ success: true, email: (await accessSettings(env)).automatic ? 'OFF' : await notifyGuest(env, updated, 'IDENTITY_VERIFIED', new URL(request.url).origin) });
   }
   if (body.action === 'set_access') {
     if (row.status !== 'APPROVED') return wrongState();

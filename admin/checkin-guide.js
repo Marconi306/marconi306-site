@@ -72,18 +72,21 @@ async function openAccess() {
   const current = el('p', 'muted', `Codice: ${a.codeSet ? `impostato ${dateTime(a.codeChangedAt)}` : 'non impostato'}. Password Wi-Fi: ${a.wifiPasswordSet ? 'impostata' : 'non impostata'}.`);
   const reveal = softButton('Mostra i valori attuali', button => working(button, async () => { const s = await api(`${CHECKIN_API}access`, { method: 'POST', body: JSON.stringify({ reveal: true }) }); code.value = s.code; wifiPassword.value = s.wifiPassword; button.hidden = true; }));
   reveal.hidden = !a.codeSet && !a.wifiPasswordSet;
+  const automatic = el('input'), automaticRow = el('label', 'check-row'); automatic.type = 'checkbox'; automatic.checked = a.automatic;
+  automaticRow.append(automatic, el('span', '', 'Sblocco automatico dopo l’invio dei documenti'));
   save.type = 'submit'; actions.append(save);
   const pair = (...fields) => { const row = el('div', 'field-pair'); row.append(...fields); return row; };
   form.append(...[a.codeKnownBy > 0 && el('p', 'notice bad', `${plural(a.codeKnownBy, 'ospite già partito conosce', 'ospiti già partiti conoscono')} il codice attuale: ti conviene cambiarlo sulla cassetta e qui.`)].filter(Boolean),
     current, reveal, labelled('Codice della cassetta', code), pair(labelled('Nome della rete Wi-Fi', wifiName), labelled('Password Wi-Fi', wifiPassword)),
-    pair(labelled('Istruzioni visibili dalle (giorno di arrivo)', opens), labelled('Istruzioni visibili fino alle (giorno di partenza)', closes)), actions);
+    pair(labelled('Istruzioni visibili dalle (giorno di arrivo)', opens), labelled('Istruzioni visibili fino alle (giorno di partenza)', closes)), automaticRow,
+    el('p', 'muted', 'Vale per chi usa il link personale di «Invia link» e ha date prenotate. Il riconoscimento dal vivo dell’ospite resta un obbligo di legge: fallo dalla telecamera quando arriva. Se togli la spunta, il codice compare solo dopo la tua approvazione e il riconoscimento.'), actions);
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    const values = Object.fromEntries([code, wifiName, wifiPassword, opens, closes].map(field => [field.name, field.value]));
+    const values = { ...Object.fromEntries([code, wifiName, wifiPassword, opens, closes].map(field => [field.name, field.value])), automatic: automatic.checked };
     if (await working(save, () => api(`${CHECKIN_API}access`, { method: 'POST', body: JSON.stringify(values) }))) { checkinDialog.close(); checkinNotice('Accesso e Wi-Fi salvati.'); }
   });
   const videos = el('div'); await refreshVideos(videos, a);
-  showCheckinDialog('SELF CHECK-IN', 'Accesso e Wi-Fi', el('p', 'muted', 'L’ospite vede questi dati solo se la registrazione è approvata, dopo il riconoscimento dal vivo e nell’orario previsto.'), form,
+  showCheckinDialog('SELF CHECK-IN', 'Accesso e Wi-Fi', el('p', 'muted', 'L’ospite vede questi dati solo se la registrazione è approvata e nell’orario previsto.'), form,
     block('Video tutorial', el('p', 'muted', 'File MP4, massimo 90 MB. Se nel video si vede il codice, ricordati di rifarlo quando lo cambi.'), videos));
 }
 

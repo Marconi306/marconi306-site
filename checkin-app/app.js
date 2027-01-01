@@ -1,15 +1,27 @@
-import { documentBox, emptyGuest, forget, savedGuest } from './documents.js?v=d0edcae68d';
-import { h } from './dom.js?v=d0edcae68d';
-import { texts } from './i18n.js?v=d0edcae68d';
-import { icon, ruleIcon } from './icons.js?v=d0edcae68d';
-import { stayPage } from './stay.js?v=d0edcae68d';
-import { missingSides, parseStay, shiftDate, todayInRome } from './validate.js?v=d0edcae68d';
+import { documentBox, emptyGuest, forget, savedGuest } from './documents.js?v=fa9182e217';
+import { h } from './dom.js?v=fa9182e217';
+import { texts } from './i18n.js?v=fa9182e217';
+import { icon, ruleIcon } from './icons.js?v=fa9182e217';
+import { stayPage } from './stay.js?v=fa9182e217';
+import { missingSides, parseStay, shiftDate, todayInRome } from './validate.js?v=fa9182e217';
 
 const WHATSAPP = 'https://wa.me/393278562974';
 const root = document.getElementById('app');
 const state = { locale: 'it', registration: null, rules: null, form: null, editing: false, notice: null, access: null, code: null };
 try { state.locale = localStorage.getItem('m306_lang') || (navigator.language?.startsWith('it') ? 'it' : 'en'); } catch { /* memoria non disponibile */ }
 if (!texts[state.locale]) state.locale = 'it';
+
+// Link personale ricevuto dai proprietari: porta le date e permette lo sblocco senza attese.
+const INVITE = 'm306_invito';
+function readInvite() {
+  const value = new URLSearchParams(location.hash.slice(1)).get('soggiorno');
+  if (value) { history.replaceState(null, '', location.pathname); try { localStorage.setItem(INVITE, value); } catch { /* memoria non disponibile */ } }
+  let saved = value;
+  try { saved ||= localStorage.getItem(INVITE); } catch { /* memoria non disponibile */ }
+  const [arrivalDate, departureDate, ...rest] = String(saved || '').split('.'), token = rest.join('.');
+  return token && departureDate > todayInRome() ? { arrivalDate, departureDate, token } : null;
+}
+const invite = readInvite();
 
 const t = (key, values = {}) => {
   let text = key.split('.').reduce((node, part) => node?.[part], texts[state.locale]) ?? key;
@@ -37,7 +49,7 @@ async function upload(position, side, blob) {
 // La registrazione in corso sta tutta qui finché non si preme «Invia documenti».
 function newForm(r) {
   return {
-    arrivalDate: r?.arrivalDate || '', departureDate: r?.departureDate || '', guestsCount: r?.guestsCount || 1,
+    arrivalDate: r?.arrivalDate || invite?.arrivalDate || '', departureDate: r?.departureDate || invite?.departureDate || '', guestsCount: r?.guestsCount || 1,
     name: r?.name || '', email: r?.email || '', phone: r?.phone || '', sms: r?.contactBy === 'SMS', privacySeen: Boolean(r?.privacySeen), rules: false,
     guests: [1, 2].map(position => r?.guests ? savedGuest(r, position) : emptyGuest())
   };
@@ -172,7 +184,7 @@ async function send(form, button) {
     item.sent = true; // se la connessione cade, al nuovo tentativo si riparte da qui
   }
   button.textContent = t('sending');
-  await api('submit', 'POST', { acceptRules: true, rulesVersion: state.rules.version });
+  await api('submit', 'POST', { acceptRules: true, rulesVersion: state.rules.version, invite: invite?.token });
   forget(form.guests);
   state.form = null;
   state.editing = false;

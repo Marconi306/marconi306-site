@@ -16,7 +16,7 @@ export function writeSetting(env, key, value, adminId) {
     .bind(key, JSON.stringify(value), adminId).run();
 }
 
-export const accessSettings = async env => ({ opens: '15:00', closes: '11:00', codeChangedAt: null, secret: null, ...await readSetting(env, 'access') });
+export const accessSettings = async env => ({ opens: '15:00', closes: '11:00', automatic: true, codeChangedAt: null, secret: null, ...await readSetting(env, 'access') });
 export const readSecrets = async (env, settings) => ({ code: '', wifiName: 'Marconi306', wifiPassword: '', ...await decryptJson(env, settings.secret, CONTEXT) });
 export const sealSecrets = (env, secrets) => encryptJson(env, secrets, CONTEXT);
 
@@ -25,12 +25,12 @@ export const accessWindow = (registration, settings) => ({
   until: registration.access_until || `${registration.departure_date}T${settings.closes}`
 });
 
-// Unica regola di apertura: approvazione + riconoscimento dal vivo + orario. Vale per codice, chiavi, video e Wi-Fi.
+// Unica regola di apertura: approvazione + orario, e anche riconoscimento dal vivo se lo sblocco automatico è spento. Vale per codice, chiavi, video e Wi-Fi.
 export function accessState(registration, settings, now = romeNow()) {
   if (registration?.status !== 'APPROVED') return 'NONE';
   const { from, until } = accessWindow(registration, settings);
   if (now >= until) return 'ENDED';
-  if (!registration.identity_verified_at) return 'IDENTITY';
+  if (!settings.automatic && !registration.identity_verified_at) return 'IDENTITY';
   return now < from ? 'SCHEDULED' : 'OPEN';
 }
 

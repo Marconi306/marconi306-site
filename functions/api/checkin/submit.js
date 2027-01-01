@@ -1,5 +1,7 @@
 import { missingSides, parseStay } from '../../../checkin-app/validate.js';
 import { currentRules, EDITABLE, loadContact, loadGuests } from '../../_lib/checkin-data.js';
+import { accessSettings } from '../../_lib/checkin-access.js';
+import { approveAutomatically } from '../../_lib/checkin-invite.js';
 import { listDocuments } from '../../_lib/checkin-documents.js';
 import { currentRegistration } from '../../_lib/checkin-session.js';
 import { notifyGuest, notifyOwner } from '../../_lib/checkin-notify.js';
@@ -31,7 +33,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (!updated) return json({ error: 'Registrazione già inviata.', code: 'NOT_EDITABLE' }, { status: 409 });
   await audit(env, { actorType: 'GUEST', action: again ? 'CHECKIN_RESUBMITTED' : 'CHECKIN_SUBMITTED', targetType: 'REGISTRATION', targetId: id, details: { rulesVersion: rules.version } });
 
+  // Se avete chiesto voi un'integrazione, la controllate voi.
+  const automatic = !again && (await accessSettings(env)).automatic && await approveAutomatically(env, registration, body.invite);
+  if (automatic) await audit(env, { actorType: 'SYSTEM', action: 'CHECKIN_AUTO_APPROVED', targetType: 'REGISTRATION', targetId: id });
+
   const origin = new URL(request.url).origin;
-  waitUntil(Promise.all([notifyGuest(env, registration, 'SUBMITTED', origin), notifyOwner(env, registration, again, origin)]));
+  waitUntil(Promise.all([notifyGuest(env, registration, automatic ? 'APPROVED' : 'SUBMITTED', origin), notifyOwner(env, registration, again, origin, automatic)]));
   return json({ success: true });
 }
