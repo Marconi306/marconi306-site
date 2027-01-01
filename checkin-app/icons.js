@@ -20,6 +20,11 @@ const DRAWINGS = {
   pencil: ['sun', '<g class="m sway"><path class="t" d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></g>'],
   heart: ['clay', '<g class="m beat"><path class="t" d="M12 20C5 15.500 3 12 3 8.800 3 6 5 4 7.500 4 9.500 4 11 5 12 6.800 13 5 14.500 4 16.500 4 19 4 21 6 21 8.800c0 3.200-2 6.700-9 11.200z"/><path d="M12 20C5 15.500 3 12 3 8.800 3 6 5 4 7.500 4 9.500 4 11 5 12 6.800 13 5 14.500 4 16.500 4 19 4 21 6 21 8.800c0 3.200-2 6.700-9 11.200z"/></g>'],
   camera: ['sage', '<path class="t" d="M4 7.500h3.500L9 5h6l1.500 2.500H20A1.500 1.500 0 0 1 21.500 9v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500z"/><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20A1.500 1.500 0 0 1 21.500 9v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500z"/><circle class="m beat" cx="12" cy="13" r="3.600"/>'],
+  pin: ['clay', '<g class="m rise"><path class="t" d="M12 21c-4.500-4.800-7-8-7-11.300a7 7 0 0 1 14 0c0 3.300-2.500 6.500-7 11.300z"/><path d="M12 21c-4.500-4.800-7-8-7-11.300a7 7 0 0 1 14 0c0 3.300-2.500 6.500-7 11.300z"/><circle cx="12" cy="9.700" r="2.500"/></g>'],
+  shower: ['sea', '<path class="t" d="M6 11a6 6 0 0 1 12 0z"/><path d="M12 5V3M5 11h14M6 11a6 6 0 0 1 12 0"/><path class="m drift" d="M8 14.500v2M12 14.500v2M16 14.500v2M10 18.500v2M14 18.500v2"/>'],
+  wifi: ['sea', '<path class="t" d="M12 19L3 9.500c5-4.600 13-4.600 18 0z"/><g class="m rise"><path d="M3 9.500c5-4.600 13-4.600 18 0M6 13c3.400-3 8.600-3 12 0M9 16.200c1.700-1.500 4.300-1.500 6 0M12 19.300h.01"/></g>'],
+  info: ['sun', '<circle class="t" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path class="m rise" d="M12 11.500V16M12 8h.01"/>'],
+  book: ['sage', '<path class="t" d="M12 6.500C9.500 5 6.500 4.500 3.500 5v13c3-.5 6 0 8.500 1.500z"/><path d="M12 6.500C9.500 5 6.500 4.500 3.500 5v13c3-.5 6 0 8.500 1.500zM12 6.500v13"/><path class="m slide" d="M12 6.500C14.500 5 17.500 4.500 20.500 5v13c-3-.5-6 0-8.500 1.500"/>'],
   done: ['sage', '<path class="draw" d="M6 12.500l4 4 8-8.500"/>']
 };
 
@@ -29,6 +34,12 @@ const RULES = [
   [/guast|dann|smarri|riparaz/i, 'tool'], [/animal|cani|gatt/i, 'paw'], [/silenzi|rumor|quiete|notte/i, 'moon'], [/rifiut|raccolta/i, 'bin'], [/chiav|cassett/i, 'key'], [/ospit|visit|fest/i, 'people'], [/camera|stanza|letto/i, 'bed']
 ];
 export const ruleIcon = title => RULES.find(([words]) => words.test(title || ''))?.[1] || 'leaf';
+
+// Stessa regola per la guida: le sezioni nuove prendono l'icona più vicina al loro titolo.
+const SECTIONS = [
+  [/arriv|indirizz|posizion|parchegg|dove/i, 'pin'], [/chiav|cassett|access|entrar/i, 'key'], [/bagno|docci/i, 'shower'], [/wi-?fi|internet/i, 'wifi'], [/informaz|utili|consigl/i, 'info'], ...RULES
+];
+export const sectionIcon = title => SECTIONS.find(([words]) => words.test(title || ''))?.[1] || 'leaf';
 
 const watcher = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
   for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('seen'); watcher.unobserve(entry.target); }

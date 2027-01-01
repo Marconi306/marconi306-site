@@ -1,4 +1,5 @@
-import { h } from './dom.js?v=fa9182e217';
+import { h } from './dom.js?v=8e786dfcb4';
+import { icon, ruleIcon, sectionIcon } from './icons.js?v=8e786dfcb4';
 import { qrMatrix } from './vendor/qr.js';
 
 // Pagina dell'ospite approvato: accesso (quando è aperto) e guida al soggiorno.
@@ -27,12 +28,17 @@ export function stayPage({ state, t, api, card, sessionTools, handleError }) {
       h('p', {}, t('stay.identityText')), h('p', { class: 'intro' }, t('stay.identityHint', { from: moment(access.from) })),
       contacts(t('stay.arrivedMessage'), true)));
   } else if (access.state === 'SCHEDULED') {
-    blocks.push(card(t('stay.scheduledTitle'), null, h('p', {}, t('stay.scheduledText')), h('p', { class: 'opening' }, moment(access.from)), h('p', { class: 'intro' }, t('stay.scheduledHint'))));
+    blocks.push(card(t('stay.scheduledTitle'), null, h('p', {}, t('stay.scheduledText')), h('p', { class: 'opening' }, icon('calendar', 'small'), h('span', {}, moment(access.from))), h('p', { class: 'intro' }, t('stay.scheduledHint'))));
   } else if (access.state === 'ENDED') {
     blocks.push(card(t('stay.endedTitle'), t('stay.endedText')));
   } else {
     blocks.push(card(t('stay.openTitle'), t('stay.openText', { until: moment(access.until) }), codeBox(), videoBox(), h('ol', { class: 'steps' }, open.sections.flatMap(section => section.items).map(item => h('li', {}, entry(item))))));
   }
+
+  // Il primo riquadro dice subito, con un'icona, a che punto siamo.
+  const hero = { SCHEDULED: 'done', OPEN: 'key', ENDED: 'heart' }[access.state] || 'chat';
+  blocks[0].classList.add('arrival');
+  blocks[0].prepend(h('div', { class: `hero ${['SCHEDULED', 'OPEN'].includes(access.state) ? 'cheer' : ''}` }, icon(hero, 'big')));
 
   function codeBox() {
     if (!open.codeReady) return h('p', { class: 'alert error' }, t('stay.codeMissing'));
@@ -78,18 +84,22 @@ export function stayPage({ state, t, api, card, sessionTools, handleError }) {
     const ink = qr.getContext('2d');
     ink.fillStyle = '#fff'; ink.fillRect(0, 0, qr.width, qr.height); ink.fillStyle = '#242424';
     cells.forEach((row, y) => row.forEach((dark, x) => { if (dark) ink.fillRect((x + edge) * unit, (y + edge) * unit, unit, unit); }));
-    blocks.push(h('section', { class: 'card', id: 'wifi' }, h('h2', {}, 'Wi-Fi'), h('dl', { class: 'wifi' }, h('div', {}, h('dt', {}, t('stay.network')), h('dd', {}, name)), h('div', {}, h('dt', {}, 'Password'), h('dd', {}, secret))),
+    blocks.push(h('section', { class: 'card', id: 'wifi' }, h('h2', { class: 'with-icon' }, icon('wifi', 'small'), 'Wi-Fi'), h('dl', { class: 'wifi' }, h('div', {}, h('dt', {}, t('stay.network')), h('dd', {}, name)), h('div', {}, h('dt', {}, 'Password'), h('dd', {}, secret))),
       h('div', { class: 'actions' }, copy), h('details', { class: 'qr' }, h('summary', {}, t('stay.qrOpen')), h('p', { class: 'intro' }, t('stay.qrHint')), qr)));
   }
 
   /* ---------- guida ---------- */
-  const fold = (title, ...content) => h('details', { class: 'fold' }, h('summary', {}, title), ...content);
+  const fold = (title, name, ...content) => {
+    const sign = icon(name, 'small');
+    // All'apertura l'icona si anima di nuovo.
+    return h('details', { class: 'fold', ontoggle: event => { if (!event.target.open) return; sign.classList.remove('seen'); void sign.offsetWidth; sign.classList.add('seen'); } }, h('summary', {}, sign, h('span', {}, title)), ...content);
+  };
   const showGuide = access.state !== 'ENDED';
   if (showGuide) {
     blocks.push(h('section', { class: 'card guide' }, h('h2', {}, t('stay.guide')), h('p', { class: 'intro' }, t('stay.guideText')),
-      access.sections.map(section => fold(text(section, 'title'), section.items.map(entry))),
-      access.rules && fold(t('steps.rules'), h('div', { class: 'rules' }, access.rules.sections.map(section => h('article', {}, h('h3', {}, text(section, 'title')), h('p', {}, text(section, 'text'))))))));
+      access.sections.map(section => fold(text(section, 'title'), section.kind === 'ARRIVAL' ? 'pin' : sectionIcon(section.titleIt), section.items.map(entry))),
+      access.rules && fold(t('steps.rules'), 'book', h('div', { class: 'rules' }, access.rules.sections.map(section => h('article', {}, icon(ruleIcon(section.titleIt)), h('div', {}, h('h3', {}, text(section, 'title')), h('p', {}, text(section, 'text')))))))));
   }
-  blocks.push(h('section', { class: 'card' }, h('h2', {}, t('stay.help')), h('p', { class: 'intro' }, t('stay.helpText')), contacts('', false), sessionTools()));
+  blocks.push(h('section', { class: 'card' }, h('h2', { class: 'with-icon' }, icon('chat', 'small'), t('stay.help')), h('p', { class: 'intro' }, t('stay.helpText')), contacts('', false), sessionTools()));
   return blocks;
 }
